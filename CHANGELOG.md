@@ -6,11 +6,12 @@
 - 模型候选按 DeepSeek、Kimi、Qwen、GLM、OpenAI、Claude、Gemini、Llama、Mistral、StepFun 等品牌系列分组；已选列表保留用户降级顺序并显示品牌标签，未知模型按提供商前缀归组。
 - 旧答题与无码答题共用当前提供方、地址、Key 和模型清单，按用户顺序降级，全部失败 fail-closed；模型总数和失败文案使用当前清单动态计算。
 - 设置页改为 AI 连接整行、执行与运行环境并排的均衡布局；显示已保存 API 地址、Key 掩码占位和已选模型，重开无需重复填写，只有主动更新才替换。
+- 设置页底部保存栏固定在窗口底部，顶部和滚动到底部时都可直接保存、恢复默认或查看保存状态；内容区增加底部安全距离，最后一张卡片不会被遮挡。
 - 新增全局消息通知中心：成功、信息、警告 3 秒消失，错误常驻；同类型分组折叠显示最新摘要和数量，点击展开；同文案合并计数，支持逐条关闭、清空错误、悬停/聚焦暂停、Enter/Esc、触屏、减少动态和窄窗。
 - 通知视觉从十来源候选池真实比较 3 个 80 分以上候选（HeroUI、Arc、Vue Bits）并保留证据；十来源没有同时满足 Vue 3 原样接入、四类分组和完整可访问性的组件，本轮按业务适配层实现分组壳并在证据中明确缺口，未把自绘壳冒充来源组件。
 - 修复全局页面滚动：`html/body/#app` 允许内容撑高，设置页长内容可滚动，设置页顶部不再被固定标题栏遮挡。
 - 验证：P0 `83/83`、T008 单测 `19/19`、设置页 E2E、通知 UI E2E、T005 UI 回归、`npm run build`、真实 Electron 设置与通知全链路通过；真实硅基流动 `/models` 因本机未保存 Key 跳过，不输出 Key 片段。
-- 最终包：DMG `299679456` bytes/SHA256 `1e0c0bf95ca5f74b76d0e89bd55758ff7eccb509d956080c945968fd9f55c517`；ZIP `298871348` bytes/SHA256 `4471293f412201185e0260ad0183ab664321eb7e38b8c523ebe8e8732c86a90a`；Windows EXE `240198053` bytes/SHA256 `ac319aed304ad543e1576087a4cab817af9b1703ba595abb789a0656dfde0b27`；SHA256SUMS 3/3、mac arm64/codesign/DMG/ZIP、win x64、双平台 asar 一致 `31657282`/SHA256 `986b1756a76abcc70f23e0d969a338d7f721ea4905b1d223471ff948a887b0f6`（package.json=3.0.0）和打包后应用 smoke 均通过。
+- 最终包：DMG `299679597` bytes/SHA256 `e3bf59d0206242bfec1a27961abe9eb7d0410731cbf1ee22ba99038586ec0994`；ZIP `298871602` bytes/SHA256 `9e2953969d7f72b4569e4ec67ea7d6a1c64aa1412e9e1621dc964cc69e851e7d`；Windows EXE `240197957` bytes/SHA256 `665a34df73d4dca82b89a9b4122d5f6d3f8157cc0cb350fe19237824c9461a0d`；SHA256SUMS 3/3、mac arm64/codesign/DMG/ZIP、win x64、双平台 asar 一致 `31657812`/SHA256 `4663e6b8fa7579cd516971941aa7b575491f583eda13ce4dba71319340122ac6`（package.json=3.0.0）和打包后应用 smoke（含固定保存栏）均通过。
 - 本版只提交源码、测试和文档，并生成 macOS ARM64 与 Windows x64 本地分发包；不执行 GitHub Release、Tag、OTA 或安装包上传。
 
 ## 2.9（2026-11-07，无码模式仅客观题、答题卡边界与失败续流修复）

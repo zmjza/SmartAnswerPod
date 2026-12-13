@@ -122,7 +122,7 @@
     "source_native_exception": "本轮没有来源组件动效；通知入场为业务 CSS 过渡，不作为来源动效登记"
   },
   "files": {
-    "src/views/SettingsView.vue": "5872dd08a15bc790a9f1f434b06c9caa6518ddcf77c07f305a44795533cfd1bf",
+    "src/views/SettingsView.vue": "e9eb9b97272f3836c2a105339b7958feb481ab4f7ed12263d2c7cdf24ee6a671",
     "src/components/NotificationCenter.vue": "484d25001da1faa36041ae0109e35ab6832997f0a5c9cc80377a1c4991684e75",
     "src/model-family.ts": "772f3004eedfc96d58ec97d15d433c29fd65b6e53e611df58679bcfb1e13c797",
     "src/notifications.ts": "925d8b7d5e130b140b2fc68265642c662f6f16dbe6979de5bc1e83c84ce51dc6",
@@ -154,7 +154,7 @@
       ],
       "evidence": {
         "file": "liran_docs/evidence/T008-ui/settings-desktop-evidence.json",
-        "sha256": "c89747fa0e63bcb86af0157f3f5cc88a5b54ee115129774f1846b85d585fffdc"
+        "sha256": "631a5d3acd6ec8e6a0b95b7b4e24c663fcb8075f4d9eeeaeb6af8c1e67c0e442"
       },
       "rules": {
         "1": {
@@ -226,7 +226,7 @@
       ],
       "evidence": {
         "file": "liran_docs/evidence/T008-ui/notifications-desktop-evidence.json",
-        "sha256": "791ce86d98d07e7d3d88ee7b711eb4061b178e3153bbe6218dc1b2acecf7b11b"
+        "sha256": "6a140473b02cb0f7f5891902aca9ec5d858332676dc937df6c1da1b712e0767c"
       },
       "rules": {
         "1": {
@@ -298,7 +298,7 @@
       ],
       "evidence": {
         "file": "liran_docs/evidence/T008-ui/settings-narrow-evidence.json",
-        "sha256": "3329fef8a24061cf36bfb60436d68b33d35ab23dd2e7c0ed822463cc633e7704"
+        "sha256": "3e7a094a5e13a841e19b03a5d5871c71b6be9121fb827dd66e0b50b4112a85d6"
       },
       "rules": {
         "1": {
@@ -639,157 +639,147 @@
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "7b6de544f014ba99ca32",
+      "finding_id": "40710e07e1ecf06e9446",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "0b035ba86123e8699252",
+      "finding_id": "fb36a1121fe1ad588474",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "d0d629859a66747769f5",
+      "finding_id": "775cfc2e187bced1ece2",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "b55f4d1879cff874797e",
+      "finding_id": "4bda00c808c1951e768a",
       "kind": "reviewed",
       "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
     },
     {
-      "finding_id": "7e8f8a46564f40783a0b",
+      "finding_id": "cc011fdc979d4fbcebe2",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "54fd74800d2db422b2bc",
+      "finding_id": "9a1d4e4ec2aa3bc5aa4f",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "61e14c2b06e339b4282f",
+      "finding_id": "2dccb4c49b7866512e8f",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "1c1eed30a8b3a0cfab61",
+      "finding_id": "7305747690bd83c8d8d4",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "139ddee33034be35c157",
+      "finding_id": "8cabeb93b18d0b7d82de",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "ab9d1bc4ddc728c46003",
+      "finding_id": "dbfe8800184bdfa557fb",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "1524da43bab0ae4cb56b",
+      "finding_id": "3843b7026e1a56ce985f",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "bab68d63454880c83f70",
+      "finding_id": "cfdc347efd41836c7313",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "49a919da198bed0f7790",
+      "finding_id": "494e4b8e98106fbb6632",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "b272a2202fa35fe417d5",
+      "finding_id": "4a7ac5a56d9d1ed32d6f",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "b53c243aa022512a32b5",
+      "finding_id": "706ae018559edb1c5a0d",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "15f0593d1bac365bcb29",
+      "finding_id": "13c9b7f1ce13cedb5b69",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "62d0851084245e8e3981",
+      "finding_id": "e7c0750a65b542cc865c",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "8096892953f9e0beeb9a",
+      "finding_id": "38b14f5b183db051e9de",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "55012fe8d30083191f35",
+      "finding_id": "dc4e904f2e6387896542",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "f4ddfef17f0bc5cae194",
+      "finding_id": "4408b16820711c2ba72e",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "a1ae5df7cc293bfe223f",
+      "finding_id": "a9a4490592ae50d44fd9",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "f23462f82cc2e51ca6d0",
+      "finding_id": "46bd91b53153535009b1",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "0526f343cbea7f08392a",
+      "finding_id": "79aa05e9d0052780b981",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "acd4ea23f500ec70fd29",
+      "finding_id": "bdf877aafe0f0eca9879",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "2d619ce98d9af710117d",
+      "finding_id": "78606a552ac9bcaa80f1",
       "kind": "reviewed",
       "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
     },
     {
-      "finding_id": "d4c59746f67bc3f4d150",
+      "finding_id": "fe24539ea19839bb9c59",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "b03e2f76f2d8f3c59b6f",
+      "finding_id": "a9f4ef498876636e481d",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "5e92636a76352c2cdb54",
+      "finding_id": "7b53a3bdd62c8f808bc8",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "3db075117102c9c8dcc4",
-      "kind": "reviewed",
-      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
-    },
-    {
-      "finding_id": "d616b3e6f0710751799b",
-      "kind": "reviewed",
-      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
-    },
-    {
-      "finding_id": "80d446d25828435ab25c",
+      "finding_id": "d5f242bdeb7e277f1cc1",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
@@ -799,22 +789,32 @@
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "33ee6d933d860d7b06b3",
+      "finding_id": "91e5221ecaa6ba0f62d0",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },
     {
-      "finding_id": "7bca266b4ff6d9c1d299",
+      "finding_id": "f95b09322db9b87910af",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "33225dcd9483377be758",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "ac01b1ca92cb0499b20a",
       "kind": "reviewed",
       "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
     },
     {
-      "finding_id": "546517262ecd080f8262",
+      "finding_id": "feeda751b778e7b2125e",
       "kind": "reviewed",
       "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
     },
     {
-      "finding_id": "adddeb854574306c8e26",
+      "finding_id": "a5032bd3906b019a45cb",
       "kind": "reviewed",
       "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
     },

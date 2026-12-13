@@ -22,6 +22,7 @@ try {
   await page.getByText('设置', { exact: true }).first().click()
   await page.getByRole('heading', { name: '系统偏好设置' }).waitFor()
   await page.locator('[data-settings-version]').getByText('v3.0', { exact: true }).waitFor()
+  assert.equal(await page.getByRole('region', { name: '保存配置' }).isVisible(), true, '打包后保存栏不可见')
   await page.locator('#provider-custom').click()
   await page.locator('#custom-base-url').fill(`${mock.origin}/v1`)
   await page.locator('#custom-api-key').fill(mock.apiKey)

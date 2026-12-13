@@ -4,7 +4,7 @@
 
 | 证据 | 内容 | 结论 |
 | --- | --- | --- |
-| `settings-viewport.png` | 1440×900 设置页顶部 | AI 连接整行，凭据与模型左右分栏，下方执行/运行环境并排 |
+| `settings-viewport.png` | 1440×900 设置页顶部 | AI 连接整行，凭据与模型左右分栏，下方执行/运行环境并排；保存栏固定在窗口底部 |
 | `settings-viewport-bottom.png` | 设置页滚动到底部 | 长页面可滚动，底部保存栏完整可见 |
 | `models-dialog-brands.png` | 获取模型弹窗（品牌分组） | DeepSeek、Kimi、OpenAI 分组，搜索、多选、已选顺序可见 |
 | `notification-error.png` | 成功组 + 错误组 | 成功 3 秒摘要，错误常驻，单条可关闭 |

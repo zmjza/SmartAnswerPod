@@ -494,7 +494,7 @@ onUnmounted(() => {
 <template>
   <div class="min-h-[calc(100vh-64px)] bg-[#F7F8FB] font-sans text-slate-800 antialiased selection:bg-[#4F46E5] selection:text-white">
     <main class="relative z-10 w-full pt-16">
-      <div class="mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-8 py-6">
+      <div class="mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-8 pb-28 pt-6">
         <div class="flex flex-col justify-between gap-4 rounded-2xl border-[0.5px] border-slate-200 bg-white px-7 py-5 shadow-sm transition-all duration-300 anim-fade-up hover:shadow-md md:flex-row md:items-center">
           <div class="flex items-center gap-3">
             <div class="flex h-10 w-10 items-center justify-center rounded-xl border-[0.5px] border-indigo-100 bg-indigo-50 text-[#4F46E5]"><span class="material-symbols-outlined text-[22px]">tune</span></div>
@@ -682,12 +682,14 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div class="flex flex-col justify-between gap-4 rounded-2xl border-[0.5px] border-slate-200 bg-white px-7 py-4 shadow-sm transition-all duration-300 anim-fade-up-delay-4 hover:shadow-md sm:flex-row sm:items-center">
-          <div class="flex items-center gap-2 text-xs text-slate-500"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span><span>保存后立即生效，无需重启</span></div>
-          <div class="flex items-center gap-3">
-            <button class="h-9 rounded-lg border-[0.5px] border-slate-200 bg-white px-4 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 disabled:opacity-40" type="button" :disabled="running" @click="restore">恢复默认</button>
-            <div id="save-hint" class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600"><span class="material-symbols-outlined text-[15px]">check_circle</span><span>{{ saved ? '已保存' : (encryptFail || validateFail || '等待保存') }}</span></div>
-            <button id="save-btn" class="flex h-9 items-center gap-2 rounded-lg bg-[var(--indigo-9)] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#4338CA] disabled:opacity-40" type="button" :disabled="running" @click="save"><span class="material-symbols-outlined text-[16px]">save</span><span>保存并应用</span></button>
+        <div class="pointer-events-none fixed inset-x-0 bottom-0 z-[70] px-8 pb-4" role="region" aria-label="保存配置">
+          <div class="pointer-events-auto mx-auto flex w-full max-w-[calc(1320px-4rem)] flex-col justify-between gap-3 rounded-xl border-[0.5px] border-slate-200 bg-white/95 px-5 py-3 shadow-[0_12px_30px_-12px_rgba(15,23,42,0.25)] backdrop-blur-md sm:flex-row sm:items-center">
+            <div class="flex items-center gap-2 text-xs text-slate-500"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span><span>保存后立即生效，无需重启</span></div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button class="h-9 rounded-lg border-[0.5px] border-slate-200 bg-white px-4 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 disabled:opacity-40" type="button" :disabled="running" @click="restore">恢复默认</button>
+              <div id="save-hint" class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600"><span class="material-symbols-outlined text-[15px]">check_circle</span><span>{{ saved ? '已保存' : (encryptFail || validateFail || '等待保存') }}</span></div>
+              <button id="save-btn" class="flex h-9 items-center gap-2 rounded-lg bg-[var(--indigo-9)] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#4338CA] disabled:opacity-40" type="button" :disabled="running" @click="save"><span class="material-symbols-outlined text-[16px]">save</span><span>保存并应用</span></button>
+            </div>
           </div>
         </div>
       </div>
