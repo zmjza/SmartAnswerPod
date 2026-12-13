@@ -6,7 +6,7 @@ import { maxAttemptsThisRun } from '../electron/core/attempts.ts'
 import { BANK_ANSWER_DELAY_MAX_MS, BANK_ANSWER_DELAY_MIN_MS, SUBMIT, MAX_ANSWER_REPAIR_ATTEMPTS, answerRepairExhaustedAction, bankAnswerDelayMs, historyDisplayState, isDoneByAnswer, judgeListRow, newestHistory, answerMatches, newSubmission, isUnansweredConfirm, questionCompletionConfirmed } from '../electron/core/homework.ts'
 import { ACCOUNT, HOMEWORK, QUESTION, SLOT, isKnownAccount, isKnownHomework, isKnownQuestion, isKnownSlot, slotCountsInToolbar } from '../electron/core/states.ts'
 import { isAnswerPath, isPreviewPath } from '../electron/core/selectors.ts'
-import { AI_MODELS, AI_SYSTEM_PROMPT, aiAllFailedAction, parseOptionTexts, rotatedAiModels, validateAiAnswer } from '../electron/core/ai-parse.ts'
+import { AI_MODELS, AI_SYSTEM_PROMPT, aiAllFailedAction, parseOptionTexts, rotateAiModels, rotatedAiModels, validateAiAnswer } from '../electron/core/ai-parse.ts'
 import { parseBankJson, upsertBank } from '../electron/core/json-bank.ts'
 import { parseCsv } from '../electron/core/excel.ts'
 import { parsePastedAccounts } from '../electron/core/excel.ts'
@@ -132,6 +132,15 @@ test('同一道 AI 错题下一轮从后续模型开始，避免重复同一答�
   assert.deepEqual(rotatedAiModels(0).slice(0, 3), AI_MODELS.slice(0, 3))
   assert.deepEqual(rotatedAiModels(1).slice(0, 3), [AI_MODELS[1], AI_MODELS[2], AI_MODELS[3]])
   assert.deepEqual(rotatedAiModels(AI_MODELS.length - 1).slice(0, 3), [AI_MODELS.at(-1), AI_MODELS[0], AI_MODELS[1]])
+})
+
+test('T008 自定义模型清单按用户顺序轮换，失败总数跟随当前清单', () => {
+  assert.deepEqual(rotateAiModels(['a', 'b', 'c'], 1), ['b', 'c', 'a'])
+  assert.deepEqual(rotateAiModels([], 3), [])
+  assert.equal(
+    aiAllFailedAction(3, 10, [{ reason: 'network' }], 2, '请先获取并选择至少一个模型'),
+    'AI 全部失败 · 第 3/10 题 · 已尝试 1/2 · 最后原因：请先获取并选择至少一个模型',
+  )
 })
 
 test('全部 AI 模型失败时生成可直接展示在主界面的明确原因', () => {

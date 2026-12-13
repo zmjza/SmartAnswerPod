@@ -59,7 +59,11 @@ export type LiveSnap = {
     course_parallel: number
     browser_visible_default: boolean
     log_enabled: boolean
+    ai_provider: 'siliconflow' | 'custom'
     hasSilicon: boolean
+    hasCustom: boolean
+    siliconflowModelCount: number
+    customModelCount: number
     hasUrl: boolean
     hasAnon: boolean
   }

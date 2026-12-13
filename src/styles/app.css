@@ -2,12 +2,24 @@ html,
 body,
 #app {
   margin: 0;
-  height: 100%;
+  min-height: 100%;
+}
+
+html,
+body {
+  height: auto !important;
 }
 
 body {
+  height: auto;
   overscroll-behavior: none;
   padding-top: 64px;
+  background: var(--slate-1);
+  overflow-y: auto;
+}
+
+#app {
+  height: auto;
 }
 
 header.fixed.top-0:not(.app-shell-header),

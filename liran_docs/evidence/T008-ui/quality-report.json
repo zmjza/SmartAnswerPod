@@ -1,0 +1,1117 @@
+{
+  "schema_version": 7,
+  "workflow_version": "1.11",
+  "mode": "local",
+  "coverage_scope": "authorized_scope",
+  "scope": "T008 设置页内容区与全局通知层；全局标题栏未在本地范围改动",
+  "palette": {
+    "id": "existing",
+    "authority": {
+      "type": "existing_project",
+      "source": "src/styles/tokens.css",
+      "sha256": "4c366b24f1d51203708b85f6ab54b095bd90de9b1791fc091f5dccfce7b0ec36"
+    },
+    "tokens": {
+      "background": "slate-1",
+      "surface": "slate-2",
+      "text": "slate-12",
+      "border": "slate-6",
+      "primary": "indigo-9",
+      "focus": "indigo-8"
+    }
+  },
+  "inventory": {
+    "categories": [],
+    "empty_reason": "本轮没有把十来源组件直接替换进项目。十来源中未找到同时满足 Vue 3 原样接入、四类消息、按类型分组、键盘焦点和减少动态的完整通知组件；已保留 3 个候选证据和排除理由，通知分组壳作为业务适配层实现，未冒充来源组件。"
+  },
+  "experience": [
+    {
+      "id": "E-001",
+      "principle": "system_decision",
+      "scope": "settings-desktop",
+      "decision": "保存过的地址、Key 和模型自动沿用",
+      "reason": "高置信、低风险、可逆，避免每次打开重复填写",
+      "evidence": "E2E 重载回读与截图"
+    },
+    {
+      "id": "E-002",
+      "principle": "progressive_disclosure",
+      "scope": "settings-desktop",
+      "decision": "候选模型按品牌折叠分组，已选顺序默认显示前 6 个",
+      "reason": "减少长列表噪音，保留展开入口",
+      "evidence": "models-dialog.png 与分组测试"
+    },
+    {
+      "id": "E-003",
+      "principle": "consistency",
+      "scope": "notifications-desktop",
+      "decision": "成功、提示、警告、错误共用同一通知卡结构",
+      "reason": "同一反馈动作在全局保持一致",
+      "evidence": "notification-error.png"
+    },
+    {
+      "id": "E-004",
+      "principle": "feedback",
+      "scope": "settings-desktop",
+      "decision": "保存、获取模型、连通性测试都有即时状态与通知",
+      "reason": "操作必须有回应",
+      "evidence": "E2E 与通知 UI 测试"
+    },
+    {
+      "id": "E-005",
+      "principle": "recovery",
+      "scope": "settings-desktop",
+      "decision": "获取失败保留旧选择，保存失败保留输入",
+      "reason": "可恢复，不丢用户配置",
+      "evidence": "t008-ai-provider 与 e2e-settings"
+    },
+    {
+      "id": "E-006",
+      "principle": "self_evident",
+      "scope": "settings-desktop",
+      "decision": "服务商、凭据、模型顺序三块靠布局自解释",
+      "reason": "不看说明也能完成配置",
+      "evidence": "settings-viewport.png"
+    },
+    {
+      "id": "E-007",
+      "principle": "self_evident",
+      "scope": "notifications-desktop",
+      "decision": "类型标签、数量、摘要和关闭按钮直接可见",
+      "reason": "用户能判断消息类别和下一步",
+      "evidence": "notification-error.png"
+    },
+    {
+      "id": "E-008",
+      "principle": "self_evident",
+      "scope": "settings-narrow",
+      "decision": "窄窗下字段、模型列表和保存按钮按阅读顺序重排",
+      "reason": "不看说明也能完成配置",
+      "evidence": "settings-narrow.png"
+    }
+  ],
+  "motion_system": {
+    "language": "轻量淡入与颜色过渡，状态变化不延迟阅读",
+    "tokens": {
+      "fast": {
+        "duration_ms": 120,
+        "easing": "ease-out"
+      },
+      "base": {
+        "duration_ms": 180,
+        "easing": "ease-out"
+      },
+      "slow": {
+        "duration_ms": 250,
+        "easing": "ease-out"
+      }
+    },
+    "families": [
+      "fade",
+      "press"
+    ],
+    "reduced_motion": "prefers-reduced-motion: reduce 下通知 animation:none，内容保持最终可见状态",
+    "performance_budget": "只动画 opacity 和 transform；颜色过渡仅用于交互反馈",
+    "viewports": [
+      "1440x900",
+      "600x760"
+    ],
+    "themes": [
+      "light"
+    ],
+    "source_native_exception": "本轮没有来源组件动效；通知入场为业务 CSS 过渡，不作为来源动效登记"
+  },
+  "files": {
+    "src/views/SettingsView.vue": "5872dd08a15bc790a9f1f434b06c9caa6518ddcf77c07f305a44795533cfd1bf",
+    "src/components/NotificationCenter.vue": "484d25001da1faa36041ae0109e35ab6832997f0a5c9cc80377a1c4991684e75",
+    "src/model-family.ts": "772f3004eedfc96d58ec97d15d433c29fd65b6e53e611df58679bcfb1e13c797",
+    "src/notifications.ts": "925d8b7d5e130b140b2fc68265642c662f6f16dbe6979de5bc1e83c84ce51dc6",
+    "src/useNotifications.ts": "96601682e85c79f71f862ae0bf45d567c667ed9094f2c5cd6761d0dd4f84af4a",
+    "src/styles/app.css": "c677f87da5f534658ccef84ce189e8728ba1d003cd79da195916bc49c3281b9f",
+    "src/styles/tokens.css": "4c366b24f1d51203708b85f6ab54b095bd90de9b1791fc091f5dccfce7b0ec36"
+  },
+  "pages": [
+    {
+      "id": "settings-desktop",
+      "url": "file:///Volumes/liranmacos/%E6%96%87%E7%A8%BF/%E7%A1%AC%E7%9B%98%E6%96%87%E7%A8%BF/codex%20%E7%9B%B8%E5%85%B3%E9%A1%B9%E7%9B%AE/%E5%BC%80%E5%A4%A7%E8%87%AA%E5%8A%A8%E7%AD%94%E9%A2%98/dist/index.html",
+      "viewport": [
+        1440,
+        900
+      ],
+      "motion_coverage": {
+        "tier": "static",
+        "reason": "本轮没有来源组件动效；设置页状态变化即时可读"
+      },
+      "state_changes": [
+        {
+          "id": "S-001",
+          "target": "page",
+          "change": "content",
+          "decision": "instant",
+          "reason": "切换提供方需要即时显示字段",
+          "evidence": "E2E 切换"
+        }
+      ],
+      "evidence": {
+        "file": "liran_docs/evidence/T008-ui/settings-desktop-evidence.json",
+        "sha256": "c89747fa0e63bcb86af0157f3f5cc88a5b54ee115129774f1846b85d585fffdc"
+      },
+      "rules": {
+        "1": {
+          "status": "passed",
+          "details": "真实渲染文本不含中点分隔，字段、分组和留白承担分隔。"
+        },
+        "2": {
+          "status": "passed",
+          "details": "已删除 CREDENTIALS、AES-256、TLS、DEBUG、DYNAMIC 等内部或装饰文字，只保留用户需要的标签与校验。"
+        },
+        "3": {
+          "status": "passed",
+          "details": "文案面向个人使用者，中文简短，不使用内部评审词或生造词。"
+        },
+        "4": {
+          "status": "passed",
+          "details": "局部模式保留现有 indigo/slate 品牌色；新增颜色仅用于成功、提示、警告、错误等语义状态。"
+        },
+        "5": {
+          "status": "passed",
+          "details": "设置页截图核对图标、输入框、模型行和通知图标的光学对齐；嵌套圆角按内间距递减。"
+        },
+        "6": {
+          "status": "passed",
+          "details": "真实渲染可见边框仅 0.5px；输入、卡片、弹层和分隔线一致。"
+        },
+        "7": {
+          "status": "passed",
+          "details": "仅保留通知入场 180ms ease-out 和颜色 160ms 过渡；prefers-reduced-motion 下 animation:none。"
+        },
+        "8": {
+          "status": "passed",
+          "details": "真实渲染字号 12/13/16/22px，共四种，最小 12px。"
+        },
+        "9": {
+          "status": "passed",
+          "details": "设置页按服务商、凭据、模型顺序组织；保存为主操作，恢复默认与运行环境降级。"
+        },
+        "10": {
+          "status": "passed",
+          "details": "卡片 16px、通知卡 14px、输入/按钮 8–10px、图标 9px；阴影仅用于浮层和卡片层级。"
+        },
+        "11": {
+          "status": "passed",
+          "details": "AI 连接整行、执行与运行环境并排，删除标语和伪技术说明；不改变旧业务规则，UX/DX/AX 同时提升。"
+        }
+      }
+    },
+    {
+      "id": "notifications-desktop",
+      "url": "file:///Volumes/liranmacos/%E6%96%87%E7%A8%BF/%E7%A1%AC%E7%9B%98%E6%96%87%E7%A8%BF/codex%20%E7%9B%B8%E5%85%B3%E9%A1%B9%E7%9B%AE/%E5%BC%80%E5%A4%A7%E8%87%AA%E5%8A%A8%E7%AD%94%E9%A2%98/dist/index.html",
+      "viewport": [
+        1440,
+        900
+      ],
+      "motion_coverage": {
+        "tier": "static",
+        "reason": "通知分组为业务壳，未登记来源组件动效；内容即时可读"
+      },
+      "state_changes": [
+        {
+          "id": "S-002",
+          "target": "page",
+          "change": "appear",
+          "decision": "instant",
+          "reason": "类型、数量和摘要立即可读，入场过渡不作为来源动效",
+          "evidence": "notification-error.png"
+        }
+      ],
+      "evidence": {
+        "file": "liran_docs/evidence/T008-ui/notifications-desktop-evidence.json",
+        "sha256": "791ce86d98d07e7d3d88ee7b711eb4061b178e3153bbe6218dc1b2acecf7b11b"
+      },
+      "rules": {
+        "1": {
+          "status": "passed",
+          "details": "真实渲染文本不含中点分隔，字段、分组和留白承担分隔。"
+        },
+        "2": {
+          "status": "passed",
+          "details": "已删除 CREDENTIALS、AES-256、TLS、DEBUG、DYNAMIC 等内部或装饰文字，只保留用户需要的标签与校验。"
+        },
+        "3": {
+          "status": "passed",
+          "details": "文案面向个人使用者，中文简短，不使用内部评审词或生造词。"
+        },
+        "4": {
+          "status": "passed",
+          "details": "局部模式保留现有 indigo/slate 品牌色；新增颜色仅用于成功、提示、警告、错误等语义状态。"
+        },
+        "5": {
+          "status": "passed",
+          "details": "设置页截图核对图标、输入框、模型行和通知图标的光学对齐；嵌套圆角按内间距递减。"
+        },
+        "6": {
+          "status": "passed",
+          "details": "真实渲染可见边框仅 0.5px；输入、卡片、弹层和分隔线一致。"
+        },
+        "7": {
+          "status": "passed",
+          "details": "仅保留通知入场 180ms ease-out 和颜色 160ms 过渡；prefers-reduced-motion 下 animation:none。"
+        },
+        "8": {
+          "status": "passed",
+          "details": "真实渲染字号 12/13/16/22px，共四种，最小 12px。"
+        },
+        "9": {
+          "status": "passed",
+          "details": "设置页按服务商、凭据、模型顺序组织；保存为主操作，恢复默认与运行环境降级。"
+        },
+        "10": {
+          "status": "passed",
+          "details": "卡片 16px、通知卡 14px、输入/按钮 8–10px、图标 9px；阴影仅用于浮层和卡片层级。"
+        },
+        "11": {
+          "status": "passed",
+          "details": "AI 连接整行、执行与运行环境并排，删除标语和伪技术说明；不改变旧业务规则，UX/DX/AX 同时提升。"
+        }
+      }
+    },
+    {
+      "id": "settings-narrow",
+      "url": "file:///Volumes/liranmacos/%E6%96%87%E7%A8%BF/%E7%A1%AC%E7%9B%98%E6%96%87%E7%A8%BF/codex%20%E7%9B%B8%E5%85%B3%E9%A1%B9%E7%9B%AE/%E5%BC%80%E5%A4%A7%E8%87%AA%E5%8A%A8%E7%AD%94%E9%A2%98/dist/index.html",
+      "viewport": [
+        600,
+        760
+      ],
+      "motion_coverage": {
+        "tier": "static",
+        "reason": "窄窗无来源组件动效，布局直接重排"
+      },
+      "state_changes": [
+        {
+          "id": "S-003",
+          "target": "layout",
+          "change": "resize",
+          "decision": "instant",
+          "reason": "窄窗直接重排，保证内容可读",
+          "evidence": "settings-narrow.png"
+        }
+      ],
+      "evidence": {
+        "file": "liran_docs/evidence/T008-ui/settings-narrow-evidence.json",
+        "sha256": "3329fef8a24061cf36bfb60436d68b33d35ab23dd2e7c0ed822463cc633e7704"
+      },
+      "rules": {
+        "1": {
+          "status": "passed",
+          "details": "真实渲染文本不含中点分隔，字段、分组和留白承担分隔。"
+        },
+        "2": {
+          "status": "passed",
+          "details": "已删除 CREDENTIALS、AES-256、TLS、DEBUG、DYNAMIC 等内部或装饰文字，只保留用户需要的标签与校验。"
+        },
+        "3": {
+          "status": "passed",
+          "details": "文案面向个人使用者，中文简短，不使用内部评审词或生造词。"
+        },
+        "4": {
+          "status": "passed",
+          "details": "局部模式保留现有 indigo/slate 品牌色；新增颜色仅用于成功、提示、警告、错误等语义状态。"
+        },
+        "5": {
+          "status": "passed",
+          "details": "设置页截图核对图标、输入框、模型行和通知图标的光学对齐；嵌套圆角按内间距递减。"
+        },
+        "6": {
+          "status": "passed",
+          "details": "真实渲染可见边框仅 0.5px；输入、卡片、弹层和分隔线一致。"
+        },
+        "7": {
+          "status": "passed",
+          "details": "仅保留通知入场 180ms ease-out 和颜色 160ms 过渡；prefers-reduced-motion 下 animation:none。"
+        },
+        "8": {
+          "status": "passed",
+          "details": "真实渲染字号 12/13/16/22px，共四种，最小 12px。"
+        },
+        "9": {
+          "status": "passed",
+          "details": "设置页按服务商、凭据、模型顺序组织；保存为主操作，恢复默认与运行环境降级。"
+        },
+        "10": {
+          "status": "passed",
+          "details": "卡片 16px、通知卡 14px、输入/按钮 8–10px、图标 9px；阴影仅用于浮层和卡片层级。"
+        },
+        "11": {
+          "status": "passed",
+          "details": "AI 连接整行、执行与运行环境并排，删除标语和伪技术说明；不改变旧业务规则，UX/DX/AX 同时提升。"
+        }
+      }
+    }
+  ],
+  "components": [],
+  "component_change_reason": "十来源中没有同时满足 Vue 3 原样接入、四类消息、按类型分组、键盘焦点和减少动态的完整通知组件；本轮没有直接替换来源组件。候选、许可、状态矩阵和原样哈希见 liran_docs/evidence/T008-components/。",
+  "motions": [],
+  "motion_change_reason": "本轮没有登记来源组件动效；通知入场 180ms 为业务 CSS 过渡，减少动态下关闭，不作为来源动效要求。",
+  "resolutions": [
+    {
+      "finding_id": "8d96415c8092187bc16d",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "b184f73a6ed4252c8a37",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "2eeb6fa0235121deabaa",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "a68c12d10eedae24952a",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "d0ef298b5aaef4d2fa08",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "3fa715516faf4f5cad40",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "3985238f248eff2e75a8",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "9436a6e9ccd0c8899b0c",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "ab8e29f9bf11fb1c10d7",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "44a97b0dcd283cbfbe90",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "281050a709aceceea213",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "31c4272d75be3d06f80e",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "ddd2786dedad87fd3969",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "d9374368d38842870507",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "322f5d22c0898692f6c4",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "9cbed15f303169191855",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "c8777b6f21451db81ed4",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "3ba7668188f5220bb2d9",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "70a640dfb67bc4c5f15c",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "593538fdd93a2be50787",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "65d739be85570b5aa608",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "18168c2bd10d73b637b2",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "d7747cfada9794488dfc",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "5a2932613f25b4956aa2",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "e07366251645d974e0a7",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "db99965f701661c7abdb",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "31b1af5519bfadf06323",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "c9c8222625523f9e7d38",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "614313eb0d7f487ee0d3",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "fea0936aed5ba9039b85",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "76cf3516422aaacc0c39",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "381e163f44fbf1458530",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "a1f767d0aa1b6e3f0803",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "d65a25c6973266be37a2",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "29e3db5dac659d70e13f",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "0793c455c6c21c76352a",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "338651aa3dd53e59c5f0",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "9b0a272a79dec67ef6d2",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "155bb7c6c207852f6543",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "95b55ea662a44a55d77d",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "9a864de317c9533ef7c5",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "aa24a0fb23648f6ff494",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "03407b1447e41e85fedf",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "5f155e5b6ee4a50b42a6",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "f6db2278cf9956e598bb",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "fd6caf18f52aa3d5c4fb",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "e0712c7da89ba7225b4d",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "523f7d504ea3afc521c3",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "603f9ed02d86774e07e3",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "5f9870db7232162bb080",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "81a86783434056dc4ab7",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "10e7ccb2bfda5fca58f1",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "0a909fa506606505ede8",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "43c6bf31138da86e2572",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "25abf3094101c5693b96",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "b83cdd17fd51e6047bea",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "3e9b9c0c2639ac99d6a4",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "7b6de544f014ba99ca32",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "0b035ba86123e8699252",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "d0d629859a66747769f5",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "b55f4d1879cff874797e",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "7e8f8a46564f40783a0b",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "54fd74800d2db422b2bc",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "61e14c2b06e339b4282f",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "1c1eed30a8b3a0cfab61",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "139ddee33034be35c157",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "ab9d1bc4ddc728c46003",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "1524da43bab0ae4cb56b",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "bab68d63454880c83f70",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "49a919da198bed0f7790",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "b272a2202fa35fe417d5",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "b53c243aa022512a32b5",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "15f0593d1bac365bcb29",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "62d0851084245e8e3981",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "8096892953f9e0beeb9a",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "55012fe8d30083191f35",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "f4ddfef17f0bc5cae194",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "a1ae5df7cc293bfe223f",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "f23462f82cc2e51ca6d0",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "0526f343cbea7f08392a",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "acd4ea23f500ec70fd29",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "2d619ce98d9af710117d",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "d4c59746f67bc3f4d150",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "b03e2f76f2d8f3c59b6f",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "5e92636a76352c2cdb54",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "3db075117102c9c8dcc4",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "d616b3e6f0710751799b",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "80d446d25828435ab25c",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "51aa4fdd003b78e8caae",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "33ee6d933d860d7b06b3",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "7bca266b4ff6d9c1d299",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "546517262ecd080f8262",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "adddeb854574306c8e26",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "380f5575451e5b2ba8cd",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "a339aa0ea4a27d127094",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "9a992167794cb440dba1",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "e706e755eb2448ca35b4",
+      "kind": "reviewed",
+      "reason": "真实渲染可见边框仅 0.5px；border:0 为无边框按钮或图标。"
+    },
+    {
+      "finding_id": "b36e0d491d364ba8bd70",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "dee11bbf3f6f4351ea9c",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "72ac768df3a8706c3c1b",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "57f57b1998a89e9e7264",
+      "kind": "reviewed",
+      "reason": "真实渲染可见边框仅 0.5px；border:0 为无边框按钮或图标。"
+    },
+    {
+      "finding_id": "6dccdbb4d06fa4cbe3e0",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "ee6a5076a6bb93b9e416",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "f9ac34b561eb7840d45d",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "2aaf8bcde2fdb7480e35",
+      "kind": "reviewed",
+      "reason": "真实渲染可见边框仅 0.5px；border:0 为无边框按钮或图标。"
+    },
+    {
+      "finding_id": "b3bee12c3e7535ed1208",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "8857df6192d6e3f51985",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "c686d990242e9e54f920",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "cbf3013f3fd1653c6be6",
+      "kind": "reviewed",
+      "reason": "真实渲染可见边框仅 0.5px；border:0 为无边框按钮或图标。"
+    },
+    {
+      "finding_id": "72918bb396507ca5ac70",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "eab0445088bd94a909c7",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "4f631cc26b39aa0c1c39",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "c5056d099cd245c7e6a1",
+      "kind": "reviewed",
+      "reason": "真实渲染可见边框仅 0.5px；border:0 为无边框按钮或图标。"
+    },
+    {
+      "finding_id": "10840fdb9bcabd2a99f1",
+      "kind": "reviewed",
+      "reason": "真实渲染可见边框仅 0.5px；border:0 为无边框按钮或图标。"
+    },
+    {
+      "finding_id": "6bdbfcd76fcf107932e1",
+      "kind": "reviewed",
+      "reason": "圆角按层级使用：卡片 14/16px、控件 6/7px、图标 9px，保持同心关系，非机械套用。"
+    },
+    {
+      "finding_id": "4b0469bf52168a39a4d2",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "8663b9850a917675ae76",
+      "kind": "reviewed",
+      "reason": "仅通知入场 180ms ease-out 与 160ms 颜色过渡；减少动态下 animation:none，无装饰性动画。"
+    },
+    {
+      "finding_id": "895df2676efa61d7cd00",
+      "kind": "reviewed",
+      "reason": "仅通知入场 180ms ease-out 与 160ms 颜色过渡；减少动态下 animation:none，无装饰性动画。"
+    },
+    {
+      "finding_id": "5af2cf0a9ea32b9f8dd4",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "59b281cfbda3cf5d9562",
+      "kind": "reviewed",
+      "reason": "圆角按层级使用：卡片 14/16px、控件 6/7px、图标 9px，保持同心关系，非机械套用。"
+    },
+    {
+      "finding_id": "1f6bd9233845d7047e52",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "b932e169c958a3cd7c2f",
+      "kind": "reviewed",
+      "reason": "圆角按层级使用：卡片 14/16px、控件 6/7px、图标 9px，保持同心关系，非机械套用。"
+    },
+    {
+      "finding_id": "f47fd99ab24fe0e828fd",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "be743ee534c4c90aa942",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "6f1d669fbc541fdd6770",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "18d7b74080de07006432",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "c4d226103ca6941032fa",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "ef374bf70ea5a5291ab4",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "6749da8332a0c9782f23",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "f6f5a30f8bbdb9468301",
+      "kind": "reviewed",
+      "reason": "真实渲染可见边框仅 0.5px；border:0 为无边框按钮或图标。"
+    },
+    {
+      "finding_id": "ee6d6d8d8cfebe2dac48",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "640ee751054034b65532",
+      "kind": "reviewed",
+      "reason": "圆角按层级使用：卡片 14/16px、控件 6/7px、图标 9px，保持同心关系，非机械套用。"
+    },
+    {
+      "finding_id": "56614ac8e569039e6119",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "0fad9b691136ac405939",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "fdf4798e279da26e1e54",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "76b582d881a7fd3bd842",
+      "kind": "reviewed",
+      "reason": "圆角按层级使用：卡片 14/16px、控件 6/7px、图标 9px，保持同心关系，非机械套用。"
+    },
+    {
+      "finding_id": "01bedb512b5e9f733d3d",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "61aa6f8809b3b8c88dcc",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "5914d16993eac3cbcc7e",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "19d7bd3120318b1d4058",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "1134b72c5392fca7e94f",
+      "kind": "reviewed",
+      "reason": "真实渲染可见边框仅 0.5px；border:0 为无边框按钮或图标。"
+    },
+    {
+      "finding_id": "0548241effffae1af242",
+      "kind": "reviewed",
+      "reason": "圆角按层级使用：卡片 14/16px、控件 6/7px、图标 9px，保持同心关系，非机械套用。"
+    },
+    {
+      "finding_id": "86b5cb03086b5f03f234",
+      "kind": "reviewed",
+      "reason": "真实渲染字号为 12/13/16/22px，共四种且最小 12px；扫描命中的是 Tailwind 类名候选。"
+    },
+    {
+      "finding_id": "965410156e71e863416c",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "7bc15918f0cd72fdf315",
+      "kind": "reviewed",
+      "reason": "仅通知入场 180ms ease-out 与 160ms 颜色过渡；减少动态下 animation:none，无装饰性动画。"
+    },
+    {
+      "finding_id": "91a146edaae274a05d5c",
+      "kind": "reviewed",
+      "reason": "仅通知入场 180ms ease-out 与 160ms 颜色过渡；减少动态下 animation:none，无装饰性动画。"
+    },
+    {
+      "finding_id": "8f07b92e598cbbe12b5f",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "229a97aef5615f40054a",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "034009fc8322661c086a",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "ee6097e4aba86cc17244",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "3273f621b0b4e41ebccc",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    },
+    {
+      "finding_id": "e2859f28ee161d8517fd",
+      "kind": "reviewed",
+      "reason": "局部模式沿用项目既有 indigo 品牌色与语义状态色，未新增视觉库；本轮只调整布局与层级。"
+    }
+  ]
+}

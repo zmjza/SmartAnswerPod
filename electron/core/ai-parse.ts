@@ -17,9 +17,14 @@ export const AI_MODELS = [
   'Pro/moonshotai/Kimi-K2.6',
 ] as const
 
+export function rotateAiModels(models: readonly string[], start: number): string[] {
+  if (!models.length) return []
+  const offset = ((Math.trunc(start) % models.length) + models.length) % models.length
+  return [...models.slice(offset), ...models.slice(0, offset)]
+}
+
 export function rotatedAiModels(start: number): (typeof AI_MODELS)[number][] {
-  const offset = ((Math.trunc(start) % AI_MODELS.length) + AI_MODELS.length) % AI_MODELS.length
-  return [...AI_MODELS.slice(offset), ...AI_MODELS.slice(0, offset)]
+  return rotateAiModels(AI_MODELS, start) as (typeof AI_MODELS)[number][]
 }
 
 export const AI_SYSTEM_PROMPT =
@@ -40,8 +45,14 @@ export function aiFailureReason(attempt?: AiFailureLike): string {
   return '答案数量不符合题型'
 }
 
-export function aiAllFailedAction(questionNo: number | string, total: number, attempts: AiFailureLike[]): string {
-  return `AI 全部失败 · 第 ${questionNo}/${total} 题 · 已尝试 ${attempts.length}/${AI_MODELS.length} · 最后原因：${aiFailureReason(attempts.at(-1))}`
+export function aiAllFailedAction(
+  questionNo: number | string,
+  total: number,
+  attempts: AiFailureLike[],
+  modelTotal: number = AI_MODELS.length,
+  fallbackReason?: string,
+): string {
+  return `AI 全部失败 · 第 ${questionNo}/${total} 题 · 已尝试 ${attempts.length}/${modelTotal} · 最后原因：${fallbackReason || aiFailureReason(attempts.at(-1))}`
 }
 
 export function parseOptionTexts(raw: string): string[] | null {

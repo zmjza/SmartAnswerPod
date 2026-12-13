@@ -3,11 +3,17 @@ import {
   AI_SYSTEM_PROMPT,
   aiFailureReason,
   parseOptionTexts,
-  rotatedAiModels,
+  rotateAiModels,
   validateAiAnswer,
 } from '../core/ai-parse.ts'
 import { deferAiRequests, retryAfterMs, waitForAiRequestSlot } from '../core/ai-rate-limit.ts'
 import { contentHash, type QType } from '../core/hash.ts'
+import {
+  buildChatCompletionsUrl,
+  resolveAiProviderConfig,
+  SILICONFLOW_BASE_URL,
+  type AiProviderConfig,
+} from '../core/ai-provider.ts'
 
 export type NoqrAiAttempt = {
   model: string
@@ -25,6 +31,8 @@ export type NoqrAiAnswer = {
   failed: boolean
   skippedAsked?: boolean
   attempts: NoqrAiAttempt[]
+  modelTotal: number
+  error?: string
 }
 
 export type NoqrAiGroupSlot = {
@@ -40,6 +48,8 @@ type ValidatedAiContent<T> =
 type AiClientOptions = {
   apiKey?: () => string
   models?: readonly string[]
+  baseUrl?: string
+  providerConfig?: () => ReturnType<typeof resolveAiProviderConfig>
   fetchImpl?: typeof fetch
   waitSlot?: () => Promise<void>
 }
@@ -62,7 +72,9 @@ function matchGroupSelection(texts: string[], slots: NoqrAiGroupSlot[]): Record<
 
 export class NoqrAiClient {
   private readonly apiKey?: () => string
-  private readonly models: readonly string[]
+  private readonly models?: readonly string[]
+  private readonly baseUrl?: string
+  private readonly providerConfig?: () => ReturnType<typeof resolveAiProviderConfig>
   private readonly fetchImpl: typeof fetch
   private readonly waitSlot: () => Promise<void>
   private readonly asked = new Set<string>()
@@ -70,7 +82,9 @@ export class NoqrAiClient {
 
   constructor(options: AiClientOptions = {}) {
     this.apiKey = options.apiKey
-    this.models = options.models?.length ? options.models : AI_MODELS
+    this.models = options.models
+    this.baseUrl = options.baseUrl
+    this.providerConfig = options.providerConfig
     this.fetchImpl = options.fetchImpl || fetch
     this.waitSlot = options.waitSlot || waitForAiRequestSlot
   }
@@ -91,35 +105,50 @@ export class NoqrAiClient {
     attempts: NoqrAiAttempt[]
     failedReason?: string
     stopped: boolean
+    modelTotal: number
   }> {
-    let key = ''
-    try {
-      key = this.apiKey ? this.apiKey() : (await import('../store.ts')).getSettings().siliconflow_key
-    } catch {
-      key = ''
+    let config: AiProviderConfig | null = null
+    let configError = ''
+    if (this.providerConfig) {
+      const resolved = this.providerConfig()
+      if (resolved.ok) config = resolved.config
+      else configError = resolved.error
+    } else if (this.apiKey || this.models || this.baseUrl) {
+      const key = this.apiKey?.() || ''
+      const models = this.models?.length ? [...this.models] : [...AI_MODELS]
+      if (!key) configError = '未配置 API Key'
+      else config = { provider: 'siliconflow', baseUrl: this.baseUrl || SILICONFLOW_BASE_URL, apiKey: key, models }
+    } else {
+      try {
+        const resolved = resolveAiProviderConfig((await import('../store.ts')).getSettings())
+        if (resolved.ok) config = resolved.config
+        else configError = resolved.error
+      } catch {
+        configError = '未配置或无法读取 API Key'
+      }
     }
-    if (!key) return { value: null, attempts: [], failedReason: aiFailureReason(), stopped: false }
+    if (!config) return { value: null, attempts: [], failedReason: configError, stopped: false, modelTotal: 0 }
 
     const attempts: NoqrAiAttempt[] = []
-    const models = rotatedAiModels(this.nextModelIndex.get(hash) || 0)
-      .filter((model) => this.models.includes(model))
+    const availableModels = config.models
+    const models = rotateAiModels(availableModels, this.nextModelIndex.get(hash) || 0)
     const candidates = models.length
       ? models
-      : [...this.models].slice(((this.nextModelIndex.get(hash) || 0) % this.models.length))
+      : []
 
     for (let index = 0; index < candidates.length; index++) {
       if (stopRequested?.()) {
-        return { value: null, attempts, stopped: true }
+        return { value: null, attempts, stopped: true, modelTotal: availableModels.length }
       }
       const model = candidates[index]
       await this.waitSlot()
       if (stopRequested?.()) {
-        return { value: null, attempts, stopped: true }
+        return { value: null, attempts, stopped: true, modelTotal: availableModels.length }
       }
       const requesting: NoqrAiAttempt = {
         model,
         index: index + 1,
-        total: this.models.length,
+        total: availableModels.length,
         status: 'requesting',
       }
       onAttempt?.(requesting)
@@ -139,11 +168,11 @@ export class NoqrAiClient {
           }, 50)
         : undefined
       try {
-        const response = await this.fetchImpl('https://api.siliconflow.cn/v1/chat/completions', {
+        const response = await this.fetchImpl(buildChatCompletionsUrl(config.baseUrl), {
           method: 'POST',
           signal: controller.signal,
           headers: {
-            Authorization: `Bearer ${key}`,
+            Authorization: `Bearer ${config.apiKey}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
@@ -161,7 +190,7 @@ export class NoqrAiClient {
           const failed: NoqrAiAttempt = {
             model,
             index: index + 1,
-            total: this.models.length,
+            total: availableModels.length,
             status: 'failed',
             reason: 'http',
             httpStatus: response.status,
@@ -177,7 +206,7 @@ export class NoqrAiClient {
           const failed: NoqrAiAttempt = {
             model,
             index: index + 1,
-            total: this.models.length,
+            total: availableModels.length,
             status: 'failed',
             reason: 'invalid_json',
           }
@@ -190,7 +219,7 @@ export class NoqrAiClient {
           const failed: NoqrAiAttempt = {
             model,
             index: index + 1,
-            total: this.models.length,
+            total: availableModels.length,
             status: 'failed',
             reason: 'invalid_json',
           }
@@ -203,7 +232,7 @@ export class NoqrAiClient {
           const failed: NoqrAiAttempt = {
             model,
             index: index + 1,
-            total: this.models.length,
+            total: availableModels.length,
             status: 'failed',
             reason: validated.reason,
           }
@@ -211,27 +240,27 @@ export class NoqrAiClient {
           onAttempt?.(failed)
           continue
         }
-        this.nextModelIndex.set(hash, (this.models.indexOf(model) + 1) % this.models.length)
-        return { value: validated.value, model, attempts, stopped: false }
+        this.nextModelIndex.set(hash, (availableModels.indexOf(model) + 1) % availableModels.length)
+        return { value: validated.value, model, attempts, stopped: false, modelTotal: availableModels.length }
       } catch (error) {
         const stopped = abortedByStop || Boolean(stopRequested?.())
         const reason = timedOut ? 'timeout' : 'network'
         const failed: NoqrAiAttempt = {
           model,
           index: index + 1,
-          total: this.models.length,
+          total: availableModels.length,
           status: 'failed',
           reason,
         }
         attempts.push(failed)
         onAttempt?.(failed)
-        if (stopped) return { value: null, attempts, stopped: true }
+        if (stopped) return { value: null, attempts, stopped: true, modelTotal: availableModels.length }
       } finally {
         clearTimeout(timer)
         if (stopPoll) clearInterval(stopPoll)
       }
     }
-    return { value: null, attempts, failedReason: aiFailureReason(attempts.at(-1)), stopped: false }
+    return { value: null, attempts, failedReason: aiFailureReason(attempts.at(-1)), stopped: false, modelTotal: availableModels.length }
   }
 
   async answerQuestion(opts: {
@@ -243,10 +272,10 @@ export class NoqrAiClient {
   }): Promise<NoqrAiAnswer> {
     const hash = contentHash(opts.qtype, opts.stem, opts.options)
     if (!opts.options.length || !opts.stem.trim()) {
-      return { hash, texts: null, failed: true, attempts: [] }
+      return { hash, texts: null, failed: true, attempts: [], modelTotal: 0 }
     }
     if (this.asked.has(hash)) {
-      return { hash, texts: null, failed: true, skippedAsked: true, attempts: [] }
+      return { hash, texts: null, failed: true, skippedAsked: true, attempts: [], modelTotal: 0 }
     }
 
     const prompt = [
@@ -270,14 +299,14 @@ export class NoqrAiClient {
       opts.stopRequested,
     )
     if (response.stopped || opts.stopRequested?.()) {
-      return { hash, texts: null, failed: true, attempts: response.attempts }
+      return { hash, texts: null, failed: true, attempts: response.attempts, modelTotal: response.modelTotal }
     }
     if (!response.value) {
       this.asked.add(hash)
-      return { hash, texts: null, failed: true, attempts: response.attempts }
+      return { hash, texts: null, failed: true, attempts: response.attempts, modelTotal: response.modelTotal, error: response.failedReason }
     }
     this.asked.add(hash)
-    return { hash, texts: response.value, model: response.model, failed: false, attempts: response.attempts }
+    return { hash, texts: response.value, model: response.model, failed: false, attempts: response.attempts, modelTotal: response.modelTotal }
   }
 
   async answerGroup(opts: {
@@ -285,11 +314,11 @@ export class NoqrAiClient {
     slots: NoqrAiGroupSlot[]
     onAttempt?: (attempt: NoqrAiAttempt) => void
     stopRequested?: () => boolean
-  }): Promise<{ selected: Record<string, string> | null; model?: string; attempts: NoqrAiAttempt[]; failedReason?: string }> {
+  }): Promise<{ selected: Record<string, string> | null; model?: string; attempts: NoqrAiAttempt[]; failedReason?: string; modelTotal: number; error?: string }> {
     if (!opts.shared.trim() || !opts.slots.length ||
         opts.slots.some((slot) => !slot.id.trim() || !slot.stem.trim() || !slot.options.length) ||
         new Set(opts.slots.map((slot) => slot.id)).size !== opts.slots.length) {
-      return { selected: null, attempts: [], failedReason: '复合题答案槽位不完整' }
+      return { selected: null, attempts: [], failedReason: '复合题答案槽位不完整', modelTotal: 0 }
     }
     const options = opts.slots.flatMap((slot) => slot.options.map((text) => `${slot.id} :: ${text}`))
     const identity = [
@@ -298,7 +327,7 @@ export class NoqrAiClient {
     ].join('\n')
     const hash = contentHash('multiple', identity, options)
     if (this.asked.has(hash)) {
-      return { selected: null, attempts: [], failedReason: '该题已失败，等待人工重试' }
+      return { selected: null, attempts: [], failedReason: '该题已失败，等待人工重试', modelTotal: 0 }
     }
     const prompt = [
       '这是高校课程英语复合客观题作业。请只根据共享材料、各子题和给定选项作答。',
@@ -323,12 +352,12 @@ export class NoqrAiClient {
       opts.stopRequested,
     )
     if (response.stopped || opts.stopRequested?.()) {
-      return { selected: null, attempts: response.attempts, failedReason: '任务已停止' }
+      return { selected: null, attempts: response.attempts, failedReason: '任务已停止', modelTotal: response.modelTotal }
     }
     if (!response.value) {
       this.asked.add(hash)
-      return { selected: null, attempts: response.attempts, failedReason: response.failedReason }
+      return { selected: null, attempts: response.attempts, failedReason: response.failedReason, modelTotal: response.modelTotal, error: response.failedReason }
     }
-    return { selected: response.value, model: response.model, attempts: response.attempts }
+    return { selected: response.value, model: response.model, attempts: response.attempts, modelTotal: response.modelTotal }
   }
 }

@@ -5,9 +5,11 @@ import HomeView from './views/HomeView.vue'
 import SettingsView from './views/SettingsView.vue'
 import BankView from './views/BankView.vue'
 import AccountsView from './views/AccountsView.vue'
+import NotificationCenter from './components/NotificationCenter.vue'
 import type { PageId } from './types/shell'
 import logoUrl from './assets/logo.svg'
 import { version as appVersion } from '../package.json'
+import { notify } from './notifications'
 
 const page = ref<PageId>('home')
 const { snap } = useKaida()
@@ -15,14 +17,10 @@ const machine = computed(() => snap.value?.machine)
 type UpdateState = { phase: 'unavailable' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'installing' | 'error'; version?: string; message?: string; progress?: number }
 const updateState = ref<UpdateState>({ phase: 'unavailable' })
 const updateOpen = ref(false)
-const updateNotice = ref('')
 const updateBusy = computed(() => ['checking', 'downloading', 'installing'].includes(updateState.value.phase))
 let offUpdate: (() => void) | undefined
-let noticeTimer: ReturnType<typeof setTimeout> | undefined
 function notifyUpdate(message: string) {
-  updateNotice.value = message
-  if (noticeTimer) clearTimeout(noticeTimer)
-  noticeTimer = setTimeout(() => { updateNotice.value = '' }, 4500)
+  notify({ kind: 'info', message })
 }
 function minimizeWindow() { void window.kaida?.minimizeWindow() }
 function maximizeWindow() { void window.kaida?.maximizeWindow() }
@@ -30,7 +28,6 @@ function closeWindow() { void window.kaida?.closeWindow() }
 async function checkUpdates() {
   if (updateBusy.value) return
   updateOpen.value = false
-  updateNotice.value = ''
   try {
     const result = await window.kaida?.checkForUpdates()
     if (!result) return
@@ -55,7 +52,7 @@ onMounted(async () => {
   })
   updateState.value = await window.kaida?.updateState() || updateState.value
 })
-onUnmounted(() => { offUpdate?.(); if (noticeTimer) clearTimeout(noticeTimer) })
+onUnmounted(() => { offUpdate?.() })
 
 function go(next: PageId) {
   // TODO(ui-shell) 仅壳内切页
@@ -96,10 +93,7 @@ function go(next: PageId) {
   <BankView v-else-if="page === 'bank'" @go="go" />
  <AccountsView v-else-if="page === 'accounts'" @go="go" />
  <SettingsView v-else @go="go" />
-  <div v-if="updateNotice" role="status" aria-live="polite" class="fixed right-6 top-20 z-[310] flex max-w-sm items-center gap-3 rounded-2xl border border-emerald-100 bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-xl">
-    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600" aria-hidden="true">✓</span>
-    <span>{{ updateNotice }}</span>
-  </div>
+  <NotificationCenter />
   <div v-if="updateOpen" class="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/35 p-6" @click.self="!updateBusy && (updateOpen = false)">
     <section class="w-full max-w-lg overflow-hidden rounded-[28px] border border-indigo-100 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="update-title">
       <div class="relative overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-violet-50 px-7 pb-7 pt-6">

@@ -180,7 +180,7 @@ async function answerEnglishGroup(page: Page, group: EnglishGroup, firstNo: numb
     })
     if (!ai.selected) throw new Error(ai.model
       ? '英语整组答案编号或选项不匹配，禁止提交'
-      : '英语整组 AI 答题失败 · ' + aiFailureReason(ai.attempts.at(-1)))
+      : '英语整组 AI 答题失败 · ' + (ai.error || aiFailureReason(ai.attempts.at(-1))))
     for (const slot of missing) {
       const text = ai.selected[String(slot.ordinal)]
       if (!text || !slot.options.includes(text)) throw new Error('英语整组答案缺项，禁止提交')
@@ -445,7 +445,9 @@ export async function answerPage(opts: {
         questionNo: i + 1, questionTotal: total, source: '空过', bankCount, aiCount, click: 'li.e-a',
       })
     }
-    const allFailed = !ai.texts ? aiAllFailedAction(i + 1, total, ai.attempts) : 'AI 点选未写入'
+    const allFailed = !ai.texts
+      ? aiAllFailedAction(i + 1, total, ai.attempts, ai.modelTotal, ai.error)
+      : 'AI 点选未写入'
     results.push({ no: String(results.length + 1), pageNo: dataNum, hash, source: '空过', qtype, stem, options: options.map((o) => o.text), selected: [] })
     opts.onQuestion?.(results[results.length - 1], answerSlotTotal, bankCount, aiCount)
       emitProgress({
@@ -491,7 +493,7 @@ export async function answerPage(opts: {
             aiCount++
             repairFailures.delete(result.pageNo!)
           } else if (!ai.texts) {
-            const failed = aiAllFailedAction(result.no, total, ai.attempts)
+            const failed = aiAllFailedAction(result.no, total, ai.attempts, ai.modelTotal, ai.error)
             repairFailures.set(result.pageNo!, failed)
             emitProgress({ local_id, slot, account, courseName, homeworkName, homework: 'answering',
               action: `补答第 ${repair}/${MAX_ANSWER_REPAIR_ATTEMPTS} 轮 · ${failed}`,

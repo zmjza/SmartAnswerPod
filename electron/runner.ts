@@ -23,6 +23,7 @@ import { upsertQuestion } from './bank.ts'
 import { progressActionLabel } from './core/progress-label.ts'
 import { selectedRunReadiness, selectCoursesForRun, type CourseScope } from './core/course-scope.ts'
 import { runtimeLogLevel, sanitizeRuntimeLogText, type RuntimeLogLevel } from './core/runtime-log.ts'
+import { AI_MODELS } from './core/ai-parse'
 import { qrSnapshotMatches, verificationFailure, type QrSnapshot } from './core/qr.ts'
 import { normalizeLegacyWorkMode, type LegacyWorkMode } from './core/work-mode.ts'
 
@@ -289,7 +290,11 @@ export function snapshot() {
       course_parallel: settings.course_parallel,
       browser_visible_default: settings.browser_visible_default,
       log_enabled: settings.log_enabled,
+      ai_provider: settings.ai_provider,
       hasSilicon: Boolean(settings.siliconflow_key),
+      hasCustom: Boolean(settings.custom_api_key),
+      siliconflowModelCount: settings.siliconflow_models.length || AI_MODELS.length,
+      customModelCount: settings.custom_models.length,
       hasUrl: Boolean(settings.supabase_url),
       hasAnon: Boolean(settings.supabase_anon),
     },

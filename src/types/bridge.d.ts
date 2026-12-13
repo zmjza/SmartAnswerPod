@@ -20,8 +20,10 @@ declare global {
       saveSettings: (p: unknown) => Promise<{ ok: boolean; error?: string }>
       onSettingsChanged: (cb: (s: unknown) => void) => () => void
       testConn: () => Promise<{ ok: boolean; error?: string }>
-      testConnectivity: () => Promise<{ results: { model: string; ok: boolean; status: string; elapsedMs: number; reason?: string; httpStatus?: number }[]; summary: string; testedAt: string }>
-      testConnectivityModel: (model: string) => Promise<{ results: { model: string; ok: boolean; status: string; elapsedMs: number; reason?: string; httpStatus?: number }[]; summary: string; testedAt: string }>
+      testConnectivity: (payload?: unknown) => Promise<{ results: { model: string; ok: boolean; status: string; elapsedMs: number; reason?: string; httpStatus?: number }[]; summary: string; testedAt: string }>
+      testConnectivityModel: (payload: unknown) => Promise<{ results: { model: string; ok: boolean; status: string; elapsedMs: number; reason?: string; httpStatus?: number }[]; summary: string; testedAt: string }>
+      fetchModels: (payload: unknown) => Promise<{ ok: boolean; models?: string[]; error?: string; status?: number }>
+      revealSecret: (provider: 'siliconflow' | 'custom') => Promise<{ ok: boolean; key: string }>
       onConnectivityProgress: (cb: (s: unknown) => void) => () => void
       listAccounts: () => Promise<{ local_id: string; name: string; account: string }[]>
       addAccount: (row: unknown) => Promise<{ ok: boolean; error?: string }>

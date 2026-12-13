@@ -7,11 +7,17 @@ import { normalizeRunLimit } from './core/attempts'
 import { PUBLIC_SUPABASE_ANON, PUBLIC_SUPABASE_URL } from './core/public-config'
 import type { BankAccessState } from './core/bank-access'
 import { normalizeWorkMode, type WorkMode } from './core/work-mode'
+import { normalizeAiBaseUrl, sanitizeModelList, type AiProvider } from './core/ai-provider'
 type DisplayMode = 'headless' | 'visual'
 type CourseScope = 'all' | 'selected'
 
 export type Settings = {
+  ai_provider: AiProvider
   siliconflow_key: string
+  custom_base_url: string
+  custom_api_key: string
+  siliconflow_models: string[]
+  custom_models: string[]
   supabase_url: string
   supabase_anon: string
   account_parallel: number
@@ -86,7 +92,12 @@ type Blob = {
 }
 
 const emptySettings = (): Settings => ({
+  ai_provider: 'siliconflow',
   siliconflow_key: '',
+  custom_base_url: '',
+  custom_api_key: '',
+  siliconflow_models: [],
+  custom_models: [],
   supabase_url: PUBLIC_SUPABASE_URL,
   supabase_anon: PUBLIC_SUPABASE_ANON,
   account_parallel: 2,
@@ -104,7 +115,16 @@ function load(): Blob {
 }
 
 export function getSettings(): Settings {
-  return { ...emptySettings(), ...load().settings }
+  const merged = { ...emptySettings(), ...load().settings }
+  return {
+    ...merged,
+    ai_provider: merged.ai_provider === 'custom' ? 'custom' : 'siliconflow',
+    siliconflow_key: String(merged.siliconflow_key || ''),
+    custom_base_url: String(merged.custom_base_url || ''),
+    custom_api_key: String(merged.custom_api_key || ''),
+    siliconflow_models: sanitizeModelList(merged.siliconflow_models),
+    custom_models: sanitizeModelList(merged.custom_models),
+  }
 }
 
 export function getBankAccessState(): BankAccessState {
@@ -123,8 +143,22 @@ export function saveBankAccessState(bank_access: BankAccessState) {
 export function saveSettings(partial: Partial<Settings>): { ok: boolean; error?: string } {
   const cur = load()
   const next = { ...cur.settings, ...partial }
+  if (partial.ai_provider !== undefined) next.ai_provider = partial.ai_provider === 'custom' ? 'custom' : 'siliconflow'
   if (!partial.siliconflow_key || partial.siliconflow_key === '********') next.siliconflow_key = cur.settings.siliconflow_key
+  if (!partial.custom_api_key || partial.custom_api_key === '********') next.custom_api_key = cur.settings.custom_api_key
   if (!partial.supabase_anon || partial.supabase_anon === '********') next.supabase_anon = cur.settings.supabase_anon
+  if (partial.custom_base_url !== undefined) {
+    const raw = String(partial.custom_base_url || '').trim()
+    if (raw) {
+      const normalized = normalizeAiBaseUrl(raw)
+      if (!normalized.ok) return { ok: false, error: normalized.error }
+      next.custom_base_url = normalized.baseUrl
+    } else {
+      next.custom_base_url = ''
+    }
+  }
+  if (partial.siliconflow_models !== undefined) next.siliconflow_models = sanitizeModelList(partial.siliconflow_models)
+  if (partial.custom_models !== undefined) next.custom_models = sanitizeModelList(partial.custom_models)
   try {
     assertNoSecretKey(next.supabase_anon)
     assertNoSecretKey(next.supabase_url)
@@ -133,6 +167,9 @@ export function saveSettings(partial: Partial<Settings>): { ok: boolean; error?:
   }
   next.account_parallel = Math.min(8, Math.max(1, Number(next.account_parallel) || 2))
   next.course_parallel = Math.min(8, Math.max(1, Number(next.course_parallel) || 2))
+  next.ai_provider = next.ai_provider === 'custom' ? 'custom' : 'siliconflow'
+  next.siliconflow_models = sanitizeModelList(next.siliconflow_models)
+  next.custom_models = sanitizeModelList(next.custom_models)
   return encryptToFile(filePath(), { ...cur, settings: next })
 }
 

@@ -1,0 +1,84 @@
+[
+  {
+    "sha": "6c75c9c64d93325548f2c2affa98aa404bceba37",
+    "node_id": "C_kwDOFX0hhNoAKDZjNzVjOWM2NGQ5MzMyNTU0OGYyYzJhZmZhOThhYTQwNGJjZWJhMzc",
+    "commit": {
+      "author": {
+        "name": "Vladyslav Martynov",
+        "email": "115457344+VladyslavMartynov10@users.noreply.github.com",
+        "date": "2026-12-08T16:54:58Z"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-12-08T16:54:58Z"
+      },
+      "message": "docs(native): v1.1.2 release note (#7090)\n\n* docs(native): 1.1.2\n\nAdd the v1.1.2 release notes and sync the native docs with heroui-native\nv1.1.2 in English and Chinese:\n\n- Quick Start installs tailwind-variants v4, with a note that v3 is still\n  supported\n- Colors: new Fill section and fill tokens in the default theme\n- Theming: fill tokens, --color-fill utilities and the 1px ring surface\n  and field shadows in light and dark mode\n- Checkbox and RadioGroup: no automatic secondary variant inside surfaces;\n  examples set variant=\"secondary\"\n- Input and Surface: notes on the fill token and the inset variants\n- Component badges restamped for this release\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs(native): raise the 1.1.2 dark surface and field ring to 14% white\n\nheroui-native#568 is now part of 1.1.2. Update the dark --surface-shadow\nand --field-shadow values in Theming and the release notes, and list the\nPR, in English and Chinese.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+      "tree": {
+        "sha": "900fee9eedde73ead24cde0689e541aa6d3e6c15",
+        "url": "https://api.github.com/repos/heroui-inc/heroui/git/trees/900fee9eedde73ead24cde0689e541aa6d3e6c15"
+      },
+      "url": "https://api.github.com/repos/heroui-inc/heroui/git/commits/6c75c9c64d93325548f2c2affa98aa404bceba37",
+      "comment_count": 0,
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrGDZiCRC1aQ7uu5UhlAAAZAwQAIhNeS23YcaSMU5eNQtBV37N\nAQ1StaZrYmTxcXziPN3g17/qobhUHlChZlnYcpbQ0TJtXGzW0psgW7vSvXt9DlRX\nVM/KyHPPlNMAcuaq0aOGnGGjVKtfWQXIRsXwdcwOWi1T/zIV2Hhzfr38OyX48DxA\nsXGlXrFkgAEDUrmXr8xYucQ2nfHK4FiihFO2Dadsgr5TtaxCP28VirEI6wXH/myX\n4jqeDQaBlTGcKs/dI/3/W9CZhiCtzrZ7e/9crwyU2ytKAYYn+Bo/28JRkHX1yZ1n\nZm/IfB3e2UDplmGvhTkbbWPhQ3a1PZiIgoG9xkxKbOUoKJVvchGuCyCo9fURPY4c\nUf9AE30zBcwRh/tWS919MpMa8z960xYWGpQtlD6EH1vFxAjGv5nEEkQL6zUUZuVp\nr7GKPIh2rS/j1nTHTxdk9H6eEdaWQ+Sb3Nh8LUQj0NBWmgAliCjDil30vgCQEHVs\nklHMQHq9UzUpQR5uHQOPxnx5D7irXV1I8RxIckoOBh+Ugcn2nLdQc//IKstceNpu\nzM78iap0WdOHbkCkRoXzpGS/7OWdHRhVEwZoyv0DFw2FR2vjbtsEr83fmrIoXMlu\nlDE3vOtMagne31q6XTNHn+CMPTkg6MXr3FFrFGpmAxpv/8BpjXZbgMewbY5cmvGr\nHH3cnrCFe8+h5hIdhBf9\n=/4Yu\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree 900fee9eedde73ead24cde0689e541aa6d3e6c15\nparent 9828b636597175a6f6e120241611afa57ac651a1\nauthor Vladyslav Martynov <115457344+VladyslavMartynov10@users.noreply.github.com> 1796748898 +0200\ncommitter GitHub <noreply@github.com> 1796748898 +0800\n\ndocs(native): v1.1.2 release note (#7090)\n\n* docs(native): 1.1.2\n\nAdd the v1.1.2 release notes and sync the native docs with heroui-native\nv1.1.2 in English and Chinese:\n\n- Quick Start installs tailwind-variants v4, with a note that v3 is still\n  supported\n- Colors: new Fill section and fill tokens in the default theme\n- Theming: fill tokens, --color-fill utilities and the 1px ring surface\n  and field shadows in light and dark mode\n- Checkbox and RadioGroup: no automatic secondary variant inside surfaces;\n  examples set variant=\"secondary\"\n- Input and Surface: notes on the fill token and the inset variants\n- Component badges restamped for this release\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs(native): raise the 1.1.2 dark surface and field ring to 14% white\n\nheroui-native#568 is now part of 1.1.2. Update the dark --surface-shadow\nand --field-shadow values in Theming and the release notes, and list the\nPR, in English and Chinese.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+        "verified_at": "2026-12-08T16:54:59Z"
+      }
+    },
+    "url": "https://api.github.com/repos/heroui-inc/heroui/commits/6c75c9c64d93325548f2c2affa98aa404bceba37",
+    "html_url": "https://github.com/heroui-inc/heroui/commit/6c75c9c64d93325548f2c2affa98aa404bceba37",
+    "comments_url": "https://api.github.com/repos/heroui-inc/heroui/commits/6c75c9c64d93325548f2c2affa98aa404bceba37/comments",
+    "author": {
+      "login": "VladyslavMartynov10",
+      "id": 115457344,
+      "node_id": "U_kgDOBuG9QA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/115457344?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/VladyslavMartynov10",
+      "html_url": "https://github.com/VladyslavMartynov10",
+      "followers_url": "https://api.github.com/users/VladyslavMartynov10/followers",
+      "following_url": "https://api.github.com/users/VladyslavMartynov10/following{/other_user}",
+      "gists_url": "https://api.github.com/users/VladyslavMartynov10/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/VladyslavMartynov10/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/VladyslavMartynov10/subscriptions",
+      "organizations_url": "https://api.github.com/users/VladyslavMartynov10/orgs",
+      "repos_url": "https://api.github.com/users/VladyslavMartynov10/repos",
+      "events_url": "https://api.github.com/users/VladyslavMartynov10/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/VladyslavMartynov10/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "9828b636597175a6f6e120241611afa57ac651a1",
+        "url": "https://api.github.com/repos/heroui-inc/heroui/commits/9828b636597175a6f6e120241611afa57ac651a1",
+        "html_url": "https://github.com/heroui-inc/heroui/commit/9828b636597175a6f6e120241611afa57ac651a1"
+      }
+    ]
+  }
+]

@@ -1,0 +1,84 @@
+[
+  {
+    "sha": "2c2abc6e78f3e98df22e62e99e04d1be8cbdcb16",
+    "node_id": "C_kwDOPIjcP9oAKDJjMmFiYzZlNzhmM2U5OGRmMjJlNjJlOTllMDRkMWJlOGNiZGNiMTY",
+    "commit": {
+      "author": {
+        "name": "David",
+        "email": "davidhzdev@gmail.com",
+        "date": "2026-11-19T22:48:39Z"
+      },
+      "committer": {
+        "name": "David",
+        "email": "davidhzdev@gmail.com",
+        "date": "2026-11-19T22:48:39Z"
+      },
+      "message": "Update pnpm lockfile and add @shikijs/langs dependency",
+      "tree": {
+        "sha": "262819e2d4df88ed14804be40601a7a078975405",
+        "url": "https://api.github.com/repos/DavidHDev/vue-bits/git/trees/262819e2d4df88ed14804be40601a7a078975405"
+      },
+      "url": "https://api.github.com/repos/DavidHDev/vue-bits/git/commits/2c2abc6e78f3e98df22e62e99e04d1be8cbdcb16",
+      "comment_count": 0,
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      }
+    },
+    "url": "https://api.github.com/repos/DavidHDev/vue-bits/commits/2c2abc6e78f3e98df22e62e99e04d1be8cbdcb16",
+    "html_url": "https://github.com/DavidHDev/vue-bits/commit/2c2abc6e78f3e98df22e62e99e04d1be8cbdcb16",
+    "comments_url": "https://api.github.com/repos/DavidHDev/vue-bits/commits/2c2abc6e78f3e98df22e62e99e04d1be8cbdcb16/comments",
+    "author": {
+      "login": "DavidHDev",
+      "id": 48634587,
+      "node_id": "MDQ6VXNlcjQ4NjM0NTg3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/48634587?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/DavidHDev",
+      "html_url": "https://github.com/DavidHDev",
+      "followers_url": "https://api.github.com/users/DavidHDev/followers",
+      "following_url": "https://api.github.com/users/DavidHDev/following{/other_user}",
+      "gists_url": "https://api.github.com/users/DavidHDev/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/DavidHDev/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/DavidHDev/subscriptions",
+      "organizations_url": "https://api.github.com/users/DavidHDev/orgs",
+      "repos_url": "https://api.github.com/users/DavidHDev/repos",
+      "events_url": "https://api.github.com/users/DavidHDev/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/DavidHDev/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "DavidHDev",
+      "id": 48634587,
+      "node_id": "MDQ6VXNlcjQ4NjM0NTg3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/48634587?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/DavidHDev",
+      "html_url": "https://github.com/DavidHDev",
+      "followers_url": "https://api.github.com/users/DavidHDev/followers",
+      "following_url": "https://api.github.com/users/DavidHDev/following{/other_user}",
+      "gists_url": "https://api.github.com/users/DavidHDev/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/DavidHDev/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/DavidHDev/subscriptions",
+      "organizations_url": "https://api.github.com/users/DavidHDev/orgs",
+      "repos_url": "https://api.github.com/users/DavidHDev/repos",
+      "events_url": "https://api.github.com/users/DavidHDev/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/DavidHDev/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "15416786da0a39a844c95b06e324fa8b78cd3251",
+        "url": "https://api.github.com/repos/DavidHDev/vue-bits/commits/15416786da0a39a844c95b06e324fa8b78cd3251",
+        "html_url": "https://github.com/DavidHDev/vue-bits/commit/15416786da0a39a844c95b06e324fa8b78cd3251"
+      }
+    ]
+  }
+]

@@ -1,17 +1,17 @@
-import { AI_MODELS } from './core/ai-parse.ts'
 import { classifyConnectivityFailure, connectivitySummary, runConnectivityChecks, type ConnectivityItem } from './core/connectivity.ts'
+import { buildChatCompletionsUrl, type AiEndpoint } from './core/ai-provider.ts'
 
 export type ConnectivityResult = ConnectivityItem
 
-async function testOne(model: string, key: string): Promise<ConnectivityResult> {
+async function testOne(model: string, endpoint: AiEndpoint): Promise<ConnectivityResult> {
   const started = Date.now()
-  if (!key) return { model, ok: false, status: 'failed', elapsedMs: 0, reason: '未配置 API Key' }
+  if (!endpoint.apiKey) return { model, ok: false, status: 'failed', elapsedMs: 0, reason: '未配置 API Key' }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 12000)
   try {
-    const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
+    const response = await fetch(buildChatCompletionsUrl(endpoint.baseUrl), {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      headers: { Authorization: 'Bearer ' + endpoint.apiKey, 'Content-Type': 'application/json' },
       signal: controller.signal,
       body: JSON.stringify({
         model,
@@ -39,24 +39,25 @@ async function testOne(model: string, key: string): Promise<ConnectivityResult> 
 }
 
 export async function testModels(
-  key: string,
+  endpoint: AiEndpoint,
   models: readonly string[],
   concurrency = 3,
   onUpdate?: (items: ConnectivityResult[]) => void,
 ): Promise<{ results: ConnectivityResult[]; summary: string; testedAt: string }> {
-  const results = await runConnectivityChecks(models, concurrency, (model) => testOne(model, key), onUpdate)
+  const results = await runConnectivityChecks(models, concurrency, (model) => testOne(model, endpoint), onUpdate)
   return { results, summary: connectivitySummary(results), testedAt: new Date().toISOString() }
 }
 
 export function testAllModels(
-  key: string,
+  endpoint: AiEndpoint,
+  models: readonly string[],
   concurrency = 3,
   onUpdate?: (items: ConnectivityResult[]) => void,
 ) {
-  return testModels(key, AI_MODELS, concurrency, onUpdate)
+  return testModels(endpoint, models, concurrency, onUpdate)
 }
 
-export function testSingleModel(key: string, model: string, onUpdate?: (items: ConnectivityResult[]) => void) {
-  if (!AI_MODELS.includes(model as (typeof AI_MODELS)[number])) throw new Error('模型不在正式降级清单中')
-  return testModels(key, [model], 1, onUpdate)
+export function testSingleModel(endpoint: AiEndpoint, model: string, onUpdate?: (items: ConnectivityResult[]) => void) {
+  if (!String(model || '').trim()) throw new Error('请先选择模型')
+  return testModels(endpoint, [model], 1, onUpdate)
 }

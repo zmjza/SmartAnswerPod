@@ -1,8 +1,9 @@
-import { AI_MODELS, AI_SYSTEM_PROMPT, rotatedAiModels, validateAiAnswer } from './core/ai-parse'
+import { AI_SYSTEM_PROMPT, rotateAiModels, validateAiAnswer } from './core/ai-parse'
 import { getSettings } from './store'
 import type { QType } from './core/hash'
 import { withTimeout } from './core/timeout'
 import { AI_RATE_LIMIT_COOLDOWN_MS, deferAiRequests, retryAfterMs, waitForAiRequestSlot } from './core/ai-rate-limit'
+import { buildChatCompletionsUrl, resolveAiProviderConfig } from './core/ai-provider'
 
 const asked = new Set<string>()
 const nextModelIndex = new Map<string, number>()
@@ -42,9 +43,9 @@ export async function askAiGroup(opts: {
   shared: string
   slots: AiGroupSlot[]
   onAttempt?: (attempt: AiAttempt) => void
-}): Promise<{ selected: Record<string, string> | null; model?: string; attempts: AiAttempt[] }> {
+}): Promise<{ selected: Record<string, string> | null; model?: string; attempts: AiAttempt[]; modelTotal: number; error?: string }> {
   if (!opts.slots.length || opts.slots.some((slot) => !slot.id || !slot.stem || !slot.options.length))
-    return { selected: null, attempts: [] }
+    return { selected: null, attempts: [], modelTotal: 0 }
   const options = opts.slots.flatMap((slot) => slot.options.map((text) => `${slot.id} :: ${text}`))
   const stem = `${opts.shared}\n每个编号恰选一个答案，完整返回所有编号。\n` +
     opts.slots.map((slot) => `${slot.id}. ${slot.stem}`).join('\n')
@@ -52,7 +53,7 @@ export async function askAiGroup(opts: {
     hash: opts.hash, qtype: 'multiple', stem, options, preLabeledOptions: true, onAttempt: opts.onAttempt,
   })
   return { selected: response.texts ? validateGroupSelection(response.texts, opts.slots) : null,
-    model: response.model, attempts: response.attempts }
+    model: response.model, attempts: response.attempts, modelTotal: response.modelTotal, error: response.error }
 }
 
 export async function askAi(opts: {
@@ -62,13 +63,14 @@ export async function askAi(opts: {
   options: string[]
   preLabeledOptions?: boolean
   onAttempt?: (attempt: AiAttempt) => void
-}): Promise<{ texts: string[] | null; model?: string; failed: boolean; attempts: AiAttempt[] }> {
-  if (asked.has(opts.hash)) return { texts: null, failed: true, attempts: [] }
-  const { siliconflow_key } = getSettings()
-  if (!siliconflow_key) {
+}): Promise<{ texts: string[] | null; model?: string; failed: boolean; attempts: AiAttempt[]; modelTotal: number; error?: string }> {
+  if (asked.has(opts.hash)) return { texts: null, failed: true, attempts: [], modelTotal: 0 }
+  const resolved = resolveAiProviderConfig(getSettings())
+  if (!resolved.ok) {
     asked.add(opts.hash)
-    return { texts: null, failed: true, attempts: [] }
+    return { texts: null, failed: true, attempts: [], modelTotal: 0, error: resolved.error }
   }
+  const { baseUrl, apiKey, models: availableModels } = resolved.config
   const attempts: AiAttempt[] = []
   const prompt =
     '这是高校课程客观题作业。请只根据题干和给定选项选择正确答案。' +
@@ -79,17 +81,17 @@ export async function askAi(opts: {
     '\n选项:\n' +
     opts.options.map((t, i) => opts.preLabeledOptions ? t : i + '. ' + t).join('\n') +
     '\n只输出 JSON {\"option_texts\":[\"正确选项正文\"]}'
-  const models = rotatedAiModels(nextModelIndex.get(opts.hash) || 0)
+  const models = rotateAiModels(availableModels, nextModelIndex.get(opts.hash) || 0)
   for (let index = 0; index < models.length; index++) {
     const model = models[index]
     await waitForAiRequestSlot()
-    opts.onAttempt?.({ model, index: index + 1, total: AI_MODELS.length, status: 'requesting' })
+    opts.onAttempt?.({ model, index: index + 1, total: availableModels.length, status: 'requesting' })
     const ctrl = new AbortController()
     try {
-      const response = fetch('https://api.siliconflow.cn/v1/chat/completions', {
+      const response = fetch(buildChatCompletionsUrl(baseUrl), {
         method: 'POST',
         headers: {
-          Authorization: 'Bearer ' + siliconflow_key,
+          Authorization: 'Bearer ' + apiKey,
           'Content-Type': 'application/json',
         },
         signal: ctrl.signal,
@@ -108,7 +110,7 @@ export async function askAi(opts: {
         if (res.status === 429) {
           deferAiRequests(Math.max(retryAfterMs(res.headers.get('retry-after')), AI_RATE_LIMIT_COOLDOWN_MS))
         }
-        const attempt: AiAttempt = { model, index: index + 1, total: AI_MODELS.length, status: 'failed', reason: 'http', httpStatus: res.status }
+        const attempt: AiAttempt = { model, index: index + 1, total: availableModels.length, status: 'failed', reason: 'http', httpStatus: res.status }
         attempts.push(attempt)
         opts.onAttempt?.(attempt)
         continue
@@ -116,21 +118,21 @@ export async function askAi(opts: {
       const qtype = opts.qtype as QType
       const validated = validateAiAnswer(data?.choices?.[0]?.message?.content || '', opts.options, qtype)
       if (!validated.texts) {
-        const attempt: AiAttempt = { model, index: index + 1, total: AI_MODELS.length, status: 'failed', reason: validated.reason }
+        const attempt: AiAttempt = { model, index: index + 1, total: availableModels.length, status: 'failed', reason: validated.reason }
         attempts.push(attempt)
         opts.onAttempt?.(attempt)
         continue
       }
-      nextModelIndex.set(opts.hash, (AI_MODELS.indexOf(model) + 1) % AI_MODELS.length)
-      return { texts: validated.texts, model, failed: false, attempts }
+      nextModelIndex.set(opts.hash, (availableModels.indexOf(model) + 1) % availableModels.length)
+      return { texts: validated.texts, model, failed: false, attempts, modelTotal: availableModels.length }
     } catch (error) {
       const reason = error instanceof Error && error.name === 'AbortError' ? 'timeout' : 'network'
-      const attempt: AiAttempt = { model, index: index + 1, total: AI_MODELS.length, status: 'failed', reason }
+      const attempt: AiAttempt = { model, index: index + 1, total: availableModels.length, status: 'failed', reason }
       attempts.push(attempt)
       opts.onAttempt?.(attempt)
       continue
     }
   }
   asked.add(opts.hash)
-  return { texts: null, failed: true, attempts }
+  return { texts: null, failed: true, attempts, modelTotal: availableModels.length }
 }

@@ -41,9 +41,65 @@ import { testAllModels, testSingleModel } from './connectivity.ts'
 import { concurrencyChangeLocked } from './core/concurrency.ts'
 import { refreshBrowserMemorySamples } from './pool.ts'
 import { PUBLIC_SUPABASE_ANON, PUBLIC_SUPABASE_URL } from './core/public-config'
+import {
+  fetchProviderModels,
+  resolveAiEndpoint,
+  resolveAiProviderConfig,
+  sanitizeModelList,
+  type AiEndpoint,
+  type AiProvider,
+} from './core/ai-provider'
+import { AI_MODELS } from './core/ai-parse'
 
 let win: BrowserWindow | null = null
 const bankUnlockedWebContents = new Set<number>()
+
+type AiConnectivityInput = {
+  provider?: AiProvider
+  baseUrl?: string
+  apiKey?: string
+  models?: string[]
+}
+
+function maskSecret(value: string): string {
+  const text = String(value || '')
+  if (!text) return ''
+  if (text.length <= 4) return '••••'
+  return `••••${text.slice(-4)}`
+}
+
+function sameModels(a: unknown, b: unknown): boolean {
+  return JSON.stringify(sanitizeModelList(a)) === JSON.stringify(sanitizeModelList(b))
+}
+
+function aiConfigChanged(current: ReturnType<typeof getSettings>, partial: Record<string, unknown>): boolean {
+  if (partial.ai_provider !== undefined && partial.ai_provider !== current.ai_provider) return true
+  if (partial.custom_base_url !== undefined && String(partial.custom_base_url || '').trim() !== current.custom_base_url) return true
+  if (partial.custom_api_key !== undefined && partial.custom_api_key !== '' && partial.custom_api_key !== '********' &&
+      partial.custom_api_key !== current.custom_api_key) return true
+  if (partial.siliconflow_key !== undefined && partial.siliconflow_key !== '' && partial.siliconflow_key !== '********' &&
+      partial.siliconflow_key !== current.siliconflow_key) return true
+  if (partial.siliconflow_models !== undefined && !sameModels(partial.siliconflow_models, current.siliconflow_models)) return true
+  if (partial.custom_models !== undefined && !sameModels(partial.custom_models, current.custom_models)) return true
+  return false
+}
+
+function resolveConnectivityConfig(input?: AiConnectivityInput):
+  { ok: true; config: AiEndpoint & { models: string[] } } | { ok: false; error: string } {
+  const saved = getSettings()
+  const endpoint = resolveAiEndpoint(input || {}, saved)
+  if (!endpoint.ok) return endpoint
+  const provider = endpoint.endpoint.provider
+  let models = sanitizeModelList(input?.models)
+  if (!models.length) {
+    models = provider === 'custom' ? sanitizeModelList(saved.custom_models) : sanitizeModelList(saved.siliconflow_models)
+  }
+  if (!models.length) {
+    if (provider === 'custom') return { ok: false, error: '请先获取并选择至少一个模型' }
+    models = [...AI_MODELS]
+  }
+  return { ok: true, config: { ...endpoint.endpoint, models } }
+}
 
 if (process.env.KAIDA_E2E_USERDATA) {
   mkdirSync(process.env.KAIDA_E2E_USERDATA, { recursive: true })
@@ -226,6 +282,12 @@ ipcMain.handle('kaida:settings:get', () => {
   return {
     ...s,
     siliconflow_key: s.siliconflow_key ? '********' : '',
+    siliconflow_key_hint: maskSecret(s.siliconflow_key),
+    siliconflow_key_saved: Boolean(s.siliconflow_key),
+    custom_api_key: s.custom_api_key ? '********' : '',
+    custom_api_key_hint: maskSecret(s.custom_api_key),
+    custom_api_key_saved: Boolean(s.custom_api_key),
+    siliconflow_default_models: [...AI_MODELS],
     supabase_anon: s.supabase_anon ? '********' : '',
     supabase_url: s.supabase_url,
   }
@@ -235,6 +297,9 @@ ipcMain.handle('kaida:settings:save', (_e, partial: Record<string, unknown>) => 
   if (concurrencyChangeLocked(current, partial, isRunning())) {
     return { ok: false, error: '任务运行中，本轮并发配置已锁定' }
   }
+  if (isRunning() && aiConfigChanged(current, partial)) {
+    return { ok: false, error: '任务运行中，本轮 AI 配置已锁定' }
+  }
   const result = saveSettings(partial as never)
   if (result.ok) {
     pushSnap()
@@ -243,16 +308,42 @@ ipcMain.handle('kaida:settings:save', (_e, partial: Record<string, unknown>) => 
   return result
 })
 ipcMain.handle('kaida:settings:test', () => testConn())
-ipcMain.handle('kaida:settings:connectivity', (event) => testAllModels(
-  getSettings().siliconflow_key,
-  3,
-  (results) => event.sender.send('kaida:settings:connectivity-progress', { results }),
-))
-ipcMain.handle('kaida:settings:connectivity:one', (event, model: string) => testSingleModel(
-  getSettings().siliconflow_key,
-  model,
-  (results) => event.sender.send('kaida:settings:connectivity-progress', { results, targetModel: model }),
-))
+ipcMain.handle('kaida:settings:connectivity', (event, input?: AiConnectivityInput) => {
+  const resolved = resolveConnectivityConfig(input)
+  if (!resolved.ok) {
+    return { results: [], summary: resolved.error, testedAt: new Date().toISOString() }
+  }
+  return testAllModels(
+    resolved.config,
+    resolved.config.models,
+    3,
+    (results) => event.sender.send('kaida:settings:connectivity-progress', { results }),
+  )
+})
+ipcMain.handle('kaida:settings:connectivity:one', (event, input: AiConnectivityInput & { model: string }) => {
+  const resolved = resolveConnectivityConfig(input)
+  if (!resolved.ok) {
+    return { results: [], summary: resolved.error, testedAt: new Date().toISOString() }
+  }
+  return testSingleModel(
+    resolved.config,
+    input.model,
+    (results) => event.sender.send('kaida:settings:connectivity-progress', { results, targetModel: input.model }),
+  )
+})
+ipcMain.handle('kaida:settings:models', async (_e, input: AiConnectivityInput) => {
+  const saved = getSettings()
+  const endpoint = resolveAiEndpoint(input || {}, saved)
+  if (!endpoint.ok) return endpoint
+  return fetchProviderModels(endpoint.endpoint)
+})
+ipcMain.handle('kaida:settings:secret', (_e, provider: AiProvider) => {
+  const s = getSettings()
+  return {
+    ok: true,
+    key: provider === 'custom' ? s.custom_api_key : s.siliconflow_key,
+  }
+})
 ipcMain.handle('kaida:accounts:list', () => listAccounts().map((a) => ({
   local_id: a.local_id,
   name: a.name,

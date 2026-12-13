@@ -1,0 +1,44 @@
+[
+  {
+    "sha": "8302b52ed9dc79ae7ca699b158a98dfdf09656f7",
+    "node_id": "C_kwDOUpKf29oAKDgzMDJiNTJlZDlkYzc5YWU3Y2E2OTliMTU4YTk4ZGZkZjA5NjU2Zjc",
+    "commit": {
+      "author": {
+        "name": "arc-publisher",
+        "email": "hello@uiarc.dev",
+        "date": "2026-11-01T14:16:08Z"
+      },
+      "committer": {
+        "name": "arc-publisher",
+        "email": "hello@uiarc.dev",
+        "date": "2026-11-01T14:16:08Z"
+      },
+      "message": "Sync from source 1925bf3: 1 new item(s)\n\nNew in this release:\n- Toggle group (toggle-group)\n\nREADME and CHANGELOG regenerated from the release log.",
+      "tree": {
+        "sha": "23799df5a6d659f58b0ffa2cfebadd4f1bf16b81",
+        "url": "https://api.github.com/repos/kuratlielia/uiarc/git/trees/23799df5a6d659f58b0ffa2cfebadd4f1bf16b81"
+      },
+      "url": "https://api.github.com/repos/kuratlielia/uiarc/git/commits/8302b52ed9dc79ae7ca699b158a98dfdf09656f7",
+      "comment_count": 0,
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      }
+    },
+    "url": "https://api.github.com/repos/kuratlielia/uiarc/commits/8302b52ed9dc79ae7ca699b158a98dfdf09656f7",
+    "html_url": "https://github.com/kuratlielia/uiarc/commit/8302b52ed9dc79ae7ca699b158a98dfdf09656f7",
+    "comments_url": "https://api.github.com/repos/kuratlielia/uiarc/commits/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/comments",
+    "author": null,
+    "committer": null,
+    "parents": [
+      {
+        "sha": "df3a600fd9ffca85ec8607438b599a4408ab8562",
+        "url": "https://api.github.com/repos/kuratlielia/uiarc/commits/df3a600fd9ffca85ec8607438b599a4408ab8562",
+        "html_url": "https://github.com/kuratlielia/uiarc/commit/df3a600fd9ffca85ec8607438b599a4408ab8562"
+      }
+    ]
+  }
+]

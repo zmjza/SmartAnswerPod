@@ -20,8 +20,10 @@ contextBridge.exposeInMainWorld('kaida', {
     return () => ipcRenderer.removeListener('kaida:settings:changed', fn)
   },
   testConn: () => ipcRenderer.invoke('kaida:settings:test'),
-  testConnectivity: () => ipcRenderer.invoke('kaida:settings:connectivity'),
-  testConnectivityModel: (model: string) => ipcRenderer.invoke('kaida:settings:connectivity:one', model),
+  testConnectivity: (payload?: unknown) => ipcRenderer.invoke('kaida:settings:connectivity', payload),
+  testConnectivityModel: (payload: unknown) => ipcRenderer.invoke('kaida:settings:connectivity:one', payload),
+  fetchModels: (payload: unknown) => ipcRenderer.invoke('kaida:settings:models', payload),
+  revealSecret: (provider: 'siliconflow' | 'custom') => ipcRenderer.invoke('kaida:settings:secret', provider),
   onConnectivityProgress: (cb: (s: unknown) => void) => {
     const fn = (_e: unknown, s: unknown) => cb(s)
     ipcRenderer.on('kaida:settings:connectivity-progress', fn)
