@@ -1,13 +1,27 @@
-import { app, BrowserWindow, clipboard, ipcMain, dialog, nativeImage } from 'electron'
+import { app, BrowserWindow, clipboard, ipcMain, dialog, nativeImage, type IpcMainInvokeEvent } from 'electron'
 import path from 'node:path'
 import { basename } from 'node:path'
-import { existsSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { addAccount, getSettings, listAccounts, patchAccount, removeAccount, saveSettings } from './store'
 import { parseCsv, rowsFromMatrix } from './core/excel'
 import { parsePastedAccounts, type AccountRow } from './core/excel'
 import { parseBankJson } from './core/json-bank'
-import { contentHash } from './core/hash'
-import { deleteQuestions, listQuestionCourses, listQuestions, upsertQuestion, testConn } from './bank'
+import {
+  bankImportItemsFromJson,
+  buildBankXlsx,
+  parseBankXlsx,
+  runBankImport,
+  type BankImportItem,
+} from './core/bank-xlsx'
+import {
+  deleteQuestions,
+  listAllQuestionsForExport,
+  listQuestionCourses,
+  listQuestions,
+  upsertQuestion,
+  verifyHashesUnique,
+  testConn,
+} from './bank'
 import { bankAccessStatus, unlockBank } from './bank-access'
 import {
   applyStudentSettingsToAll,
@@ -53,6 +67,9 @@ import { AI_MODELS } from './core/ai-parse'
 
 let win: BrowserWindow | null = null
 const bankUnlockedWebContents = new Set<number>()
+function bankLocked(event: IpcMainInvokeEvent) {
+  return event.sender.isDestroyed() || !bankUnlockedWebContents.has(event.sender.id)
+}
 
 type AiConnectivityInput = {
   provider?: AiProvider
@@ -126,6 +143,90 @@ function importExcelFromPath(p: string): { ok: boolean; error?: string; count?: 
   return { ok: failed === 0, count: addedIds.length, error: failed ? `${failed} 名学生重复或保存失败` : undefined }
 }
 
+function bankFileTimestamp(date = new Date()) {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`
+}
+
+async function upsertImportedQuestion(item: BankImportItem): Promise<'added' | 'merged' | 'conflict' | 'failed'> {
+  const courses = item.course_names.length ? item.course_names : ['']
+  let outcome: 'added' | 'merged' | 'conflict' | null = null
+  for (const course of courses) {
+    const result = await upsertQuestion({
+      qtype: item.qtype,
+      stem: item.stem,
+      options: item.options,
+      answer_texts: item.answer_texts,
+      course_name: course || undefined,
+      source: 'import',
+      verified: false,
+    })
+    if (result === 'failed') return 'failed'
+    const kind = result === 'updated' ? 'merged' : result
+    if (!outcome) outcome = kind
+    else if (kind === 'conflict') outcome = 'conflict'
+    else if (outcome === 'merged' && kind === 'added') outcome = 'added'
+  }
+  return outcome || 'failed'
+}
+
+async function importBankFromPath(filePath: string, startedAt: number) {
+  const stat = statSync(filePath)
+  const extension = path.extname(filePath).toLowerCase()
+  let rawItems: BankImportItem[]
+  let skipped = 0
+  if (extension === '.json') {
+    const parsed = parseBankJson(readFileSync(filePath, 'utf8'))
+    rawItems = bankImportItemsFromJson(parsed.items)
+    skipped = parsed.skipped
+  } else if (extension === '.xlsx') {
+    const parsed = parseBankXlsx(readFileSync(filePath))
+    rawItems = parsed.items
+    skipped = parsed.skipped
+  } else {
+    return { ok: false as const, error: '仅支持 JSON 或 XLSX 题库文件', durationMs: Date.now() - startedAt }
+  }
+  const outcome = await runBankImport(rawItems, {
+    upsert: upsertImportedQuestion,
+    verifyHashes: verifyHashesUnique,
+  })
+  return {
+    ok: true as const,
+    fileName: basename(filePath),
+    fileSize: stat.size,
+    durationMs: Date.now() - startedAt,
+    added: outcome.added,
+    merged: outcome.merged,
+    conflict: outcome.conflict,
+    duplicate: outcome.duplicate,
+    skipped,
+    failed: outcome.failed,
+    readbackConfirmed: outcome.readbackConfirmed,
+    ...(outcome.readbackConfirmed ? {} : { error: outcome.readbackError || '导入后回读未确认' }),
+  }
+}
+
+async function handleBankImport(event: IpcMainInvokeEvent) {
+  if (bankLocked(event)) return { ok: false, error: '请先输入查看题库密码' }
+  const picked = await dialog.showOpenDialog({
+    title: '导入题库',
+    filters: [{ name: '题库文件（JSON / XLSX）', extensions: ['json', 'xlsx'] }],
+    properties: ['openFile'],
+  })
+  if (picked.canceled || !picked.filePaths[0]) return { ok: true, canceled: true }
+  if (bankLocked(event)) return { ok: false, error: '请先输入查看题库密码' }
+  const startedAt = Date.now()
+  try {
+    return await importBankFromPath(picked.filePaths[0], startedAt)
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : '题库文件导入失败',
+      durationMs: Date.now() - startedAt,
+    }
+  }
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1440,
@@ -141,6 +242,11 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
     },
+  })
+  const webContents = win.webContents
+  webContents.on('destroyed', () => bankUnlockedWebContents.delete(webContents.id))
+  webContents.on('did-start-navigation', (_event, _url, isInPlace, isMainFrame) => {
+    if (isMainFrame && !isInPlace) bankUnlockedWebContents.delete(webContents.id)
   })
   if (process.platform === 'darwin') win.setWindowButtonVisibility(false)
   const devUrl = process.env.VITE_DEV_SERVER_URL
@@ -441,34 +547,28 @@ ipcMain.handle('kaida:accounts:paste:confirm', (_e, rows: AccountRow[]) => {
   pushSnap()
   return { ok: failed === 0, imported, error: failed ? `${failed} 名学生保存失败` : undefined }
 })
-ipcMain.handle('kaida:bank:importJson', async () => {
-  const startedAt = Date.now()
-  const r = await dialog.showOpenDialog({ filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] })
-  if (r.canceled || !r.filePaths[0]) return { ok: false, error: '先选择 JSON' }
+ipcMain.handle('kaida:bank:importJson', (event) => handleBankImport(event))
+ipcMain.handle('kaida:bank:importFile', (event) => handleBankImport(event))
+ipcMain.handle('kaida:bank:exportXlsx', async (event) => {
+  if (bankLocked(event)) return { ok: false, error: '请先输入查看题库密码' }
+  const saved = await dialog.showSaveDialog({
+    title: '导出题库',
+    defaultPath: path.join(app.getPath('documents'), `开大题库-${bankFileTimestamp()}.xlsx`),
+    filters: [{ name: 'Excel 工作簿', extensions: ['xlsx'] }],
+  })
+  if (saved.canceled || !saved.filePath) return { ok: true, canceled: true }
+  if (bankLocked(event)) return { ok: false, error: '请先输入查看题库密码' }
+  const target = saved.filePath.toLowerCase().endsWith('.xlsx') ? saved.filePath : `${saved.filePath}.xlsx`
+  const listed = await listAllQuestionsForExport()
+  if (!listed.ok) return { ok: false, error: listed.error }
+  const temp = `${target}.tmp-${process.pid}-${Date.now()}`
   try {
-    const stat = statSync(r.filePaths[0])
-    const raw = readFileSync(r.filePaths[0], 'utf8')
-    const parsed = parseBankJson(raw)
-    let added = 0, merged = 0, conflict = 0, skipped = parsed.skipped, failed = 0
-    for (const it of parsed.items) {
-      const kind = await upsertQuestion({
-        qtype: it.qtype,
-        stem: it.stem,
-        options: it.options,
-        answer_texts: it.answer_texts,
-        course_name: it.course_name,
-        source: 'import',
-        verified: false,
-      })
-      if (kind === 'added') added++
-      else if (kind === 'merged') merged++
-      else if (kind === 'conflict') conflict++
-      else failed++
-      void contentHash
-    }
-    return { ok: true, fileName: basename(r.filePaths[0]), fileSize: stat.size, durationMs: Date.now() - startedAt, added, merged, conflict, skipped, failed }
-  } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : 'JSON 题库格式错误', durationMs: Date.now() - startedAt }
+    writeFileSync(temp, buildBankXlsx(listed.rows))
+    renameSync(temp, target)
+    return { ok: true, fileName: basename(target), count: listed.rows.length }
+  } catch (error) {
+    try { if (existsSync(temp)) unlinkSync(temp) } catch { /* 临时文件清理失败不覆盖原错误 */ }
+    return { ok: false, error: error instanceof Error ? `保存 Excel 失败：${error.message}` : '保存 Excel 失败' }
   }
 })
 ipcMain.handle('kaida:bank:access:status', () => bankAccessStatus())
@@ -478,15 +578,15 @@ ipcMain.handle('kaida:bank:unlock', (event, password: string) => {
   return result
 })
 ipcMain.handle('kaida:bank:list', (event, query) => {
-  if (!bankUnlockedWebContents.has(event.sender.id)) return { ok: false, error: '请先输入查看题库密码', rows: [], total: 0, page: 1, pageSize: 20 }
+  if (bankLocked(event)) return { ok: false, error: '请先输入查看题库密码', rows: [], total: 0, page: 1, pageSize: 20 }
   return listQuestions(query)
 })
 ipcMain.handle('kaida:bank:courses', (event) => {
-  if (!bankUnlockedWebContents.has(event.sender.id)) return { ok: false, error: '请先输入查看题库密码', courses: [] }
+  if (bankLocked(event)) return { ok: false, error: '请先输入查看题库密码', courses: [] }
   return listQuestionCourses()
 })
 ipcMain.handle('kaida:bank:delete', (event, ids: string[]) => {
-  if (!bankUnlockedWebContents.has(event.sender.id)) return { requestedIds: [], deletedIds: [], failed: [], readbackConfirmed: false, error: '请先输入查看题库密码' }
+  if (bankLocked(event)) return { requestedIds: [], deletedIds: [], failed: [], readbackConfirmed: false, error: '请先输入查看题库密码' }
   return deleteQuestions(Array.isArray(ids) ? ids : [])
 })
 ipcMain.handle('kaida:run:detect', async (_e, accountIds?: string[]) => {

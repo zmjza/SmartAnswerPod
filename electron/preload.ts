@@ -38,6 +38,8 @@ contextBridge.exposeInMainWorld('kaida', {
   parsePastedAccounts: (text: string) => ipcRenderer.invoke('kaida:accounts:paste:parse', text),
   confirmPastedAccounts: (rows: unknown[]) => ipcRenderer.invoke('kaida:accounts:paste:confirm', rows),
   importJson: () => ipcRenderer.invoke('kaida:bank:importJson'),
+  importBankFile: () => ipcRenderer.invoke('kaida:bank:importFile'),
+  exportBankXlsx: () => ipcRenderer.invoke('kaida:bank:exportXlsx'),
   bankAccessStatus: () => ipcRenderer.invoke('kaida:bank:access:status'),
   unlockBank: (password: string) => ipcRenderer.invoke('kaida:bank:unlock', password),
   listBankQuestions: (query: unknown) => ipcRenderer.invoke('kaida:bank:list', query),

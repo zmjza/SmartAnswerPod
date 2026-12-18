@@ -1,0 +1,1212 @@
+{
+  "schema_version": 7,
+  "workflow_version": "1.11",
+  "mode": "local",
+  "coverage_scope": "authorized_scope",
+  "scope": "T009 题库首页三卡片、密码弹窗、导入页；全局标题栏不在本轮改动范围",
+  "palette": {
+    "id": "existing",
+    "authority": {
+      "type": "existing_project",
+      "source": "src/styles/tokens.css",
+      "sha256": "4c366b24f1d51203708b85f6ab54b095bd90de9b1791fc091f5dccfce7b0ec36"
+    },
+    "tokens": {
+      "background": "slate-1",
+      "surface": "slate-2",
+      "text": "slate-12",
+      "border": "slate-6",
+      "primary": "indigo-9",
+      "focus": "indigo-8"
+    }
+  },
+  "inventory": {
+    "categories": [],
+    "empty_reason": "本轮为题库页局部功能补充与布局修复，没有替换十来源外部组件；保留现有 Vue 3 项目控件和样式体系。"
+  },
+  "experience": [
+    {
+      "id": "E-001",
+      "principle": "system_decision",
+      "scope": "bank-home-desktop",
+      "decision": "已解锁的同一窗口直接进入导入或导出，不再重复要求密码",
+      "reason": "同一窗口已通过门禁，重复输入低价值且易误操作",
+      "evidence": "e2e-bank-xlsx 与 e2e-bank-import"
+    },
+    {
+      "id": "E-002",
+      "principle": "progressive_disclosure",
+      "scope": "bank-import-desktop",
+      "decision": "导入页把六项结果统计集中展示，说明只保留一行",
+      "reason": "减少长段解释，主要结果优先可见",
+      "evidence": "bank-import-desktop.png"
+    },
+    {
+      "id": "E-003",
+      "principle": "consistency",
+      "scope": "bank-home-desktop",
+      "decision": "导入、查看、导出三张卡片使用同一视觉语言，密码弹窗复用同一结构",
+      "reason": "同一题库操作保持一致路径",
+      "evidence": "bank-home-desktop.png 与 bank-export-modal.png"
+    },
+    {
+      "id": "E-004",
+      "principle": "feedback",
+      "scope": "bank-import-desktop",
+      "decision": "导入状态、新增/合并/冲突/重复/跳过/失败统计即时显示",
+      "reason": "每个操作都有明确结果",
+      "evidence": "e2e-bank-xlsx 与 bank-import-desktop.png"
+    },
+    {
+      "id": "E-005",
+      "principle": "recovery",
+      "scope": "bank-export-modal",
+      "decision": "密码错误保留弹窗并显示剩余尝试，取消不触发导出或文件框",
+      "reason": "用户可恢复且不会误触不可逆操作",
+      "evidence": "e2e-bank-gate"
+    },
+    {
+      "id": "E-006",
+      "principle": "self_evident",
+      "scope": "bank-home-desktop",
+      "decision": "三张卡片标题直接说明导入、查看和导出全部云端题库",
+      "reason": "不看说明即可判断入口作用",
+      "evidence": "bank-home-desktop.png"
+    },
+    {
+      "id": "E-007",
+      "principle": "destructive_guard",
+      "scope": "bank-export-modal",
+      "decision": "导出、导入和查看都先验证题库密码",
+      "reason": "保护云端题库内容和文件操作",
+      "evidence": "e2e-bank-gate 与 e2e-bank-xlsx"
+    },
+    {
+      "id": "E-008",
+      "principle": "self_evident",
+      "scope": "bank-import-narrow",
+      "decision": "窄窗下卡片和统计自动重排，无横向溢出",
+      "reason": "小窗口仍能完成导入查看",
+      "evidence": "bank-import-narrow.png"
+    },
+    {
+      "id": "E-009",
+      "principle": "self_evident",
+      "scope": "bank-export-modal",
+      "decision": "密码弹窗直接显示当前待执行动作和剩余尝试规则",
+      "reason": "用户不读帮助也知道当前验证的是导出操作",
+      "evidence": "bank-export-modal.png"
+    },
+    {
+      "id": "E-010",
+      "principle": "self_evident",
+      "scope": "bank-home-narrow",
+      "decision": "窄窗下三张题库卡片按阅读顺序纵向排列",
+      "reason": "小窗口仍能清楚选择操作入口",
+      "evidence": "bank-home-narrow.png"
+    },
+    {
+      "id": "E-011",
+      "principle": "self_evident",
+      "scope": "bank-import-desktop",
+      "decision": "文件、状态条和六项统计按操作顺序组织",
+      "reason": "不看说明也能判断导入结果",
+      "evidence": "bank-import-desktop.png"
+    }
+  ],
+  "motion_system": {
+    "language": "克制的颜色、阴影与进度条变化，业务状态即时呈现",
+    "tokens": {
+      "fast": {
+        "duration_ms": 120,
+        "easing": "ease-out"
+      },
+      "base": {
+        "duration_ms": 200,
+        "easing": "ease-out"
+      },
+      "slow": {
+        "duration_ms": 300,
+        "easing": "ease-out"
+      }
+    },
+    "families": [
+      "fade",
+      "press"
+    ],
+    "reduced_motion": "prefers-reduced-motion: reduce 下 animation 和 transition 关闭，卡片 hover 位移取消，内容和统计保持最终可见状态。",
+    "performance_budget": "只对 opacity、transform、颜色和进度条宽度做轻量过渡；无长列表布局动画。",
+    "viewports": [
+      "1440x900",
+      "600x760"
+    ],
+    "themes": [
+      "light"
+    ],
+    "source_native_exception": "本轮没有登记来源组件动效；页面交互反馈为业务 CSS，不作为来源动效。"
+  },
+  "files": {
+    "src/views/BankView.vue": "11f7a6bc733d660b3ce2be0c54b39d45c5629cf60fea965acf9d6611986d4423",
+    "src/views/BankImportView.vue": "fa591159412137adacaf087800a7ce89e73695c1475503bd600fff3bc31b751a",
+    "src/styles/app.css": "c677f87da5f534658ccef84ce189e8728ba1d003cd79da195916bc49c3281b9f",
+    "src/styles/tokens.css": "4c366b24f1d51203708b85f6ab54b095bd90de9b1791fc091f5dccfce7b0ec36",
+    "src/styles/stitch.css": "e58d9a4d86acfde4d86d26e0050b38e0772e581dce533b11dbc3d06af9b88942"
+  },
+  "pages": [
+    {
+      "id": "bank-home-desktop",
+      "url": "file:///Volumes/liranmacos/%E6%96%87%E7%A8%BF/%E7%A1%AC%E7%9B%98%E6%96%87%E7%A8%BF/codex%20%E7%9B%B8%E5%85%B3%E9%A1%B9%E7%9B%AE/%E5%BC%80%E5%A4%A7%E8%87%AA%E5%8A%A8%E7%AD%94%E9%A2%98/dist/index.html",
+      "viewport": [
+        1440,
+        900
+      ],
+      "motion_coverage": {
+        "tier": "static",
+        "reason": "本轮没有来源组件动效；所有业务状态立即可读，不把过渡当业务状态依据。"
+      },
+      "state_changes": [
+        {
+          "id": "S-001",
+          "target": "page",
+          "change": "content",
+          "decision": "instant",
+          "reason": "桌面三卡片首页内容立即可读，状态变化不依赖动画",
+          "evidence": "bank-home-desktop-evidence.json"
+        }
+      ],
+      "evidence": {
+        "file": "liran_docs/evidence/T009-ui/bank-home-desktop-evidence.json",
+        "sha256": "0564bbf0572d4e2cca40ec0b32c114c88927f8c951797e7c45b6ba326a1726af"
+      },
+      "rules": {
+        "1": {
+          "status": "passed",
+          "details": "桌面三卡片首页可见文本不含中点分隔，区域依靠留白、分组和换行区分。"
+        },
+        "2": {
+          "status": "passed",
+          "details": "删除旧版冗余标签和装饰说明，只保留用户需要了解的操作、状态、统计和校验反馈。"
+        },
+        "3": {
+          "status": "passed",
+          "details": "文案面向个人用户，中文简短明确，不使用内部实现词或生造词。"
+        },
+        "4": {
+          "status": "passed",
+          "details": "局部模式保留既有 indigo/slate 品牌色；冲突、警告、失败仅使用语义状态色，未引入其他视觉库。"
+        },
+        "5": {
+          "status": "passed",
+          "details": "真实截图确认图标、标题、统计卡和按钮光学对齐，卡片与控件按层级使用同心圆角。"
+        },
+        "6": {
+          "status": "passed",
+          "details": "真实渲染的可见边框均为 0.5px，无 1px 页面边框。"
+        },
+        "7": {
+          "status": "passed",
+          "details": "仅保留 200–300ms ease-out 的颜色、位移和进度条宽度过渡；prefers-reduced-motion 下关闭动画和非必要位移。"
+        },
+        "8": {
+          "status": "passed",
+          "details": "真实渲染字号为 14/16/24px，不超过四种且最小 12px。"
+        },
+        "9": {
+          "status": "passed",
+          "details": "按题库导入、查看、导出三项任务组织入口；密码验证是明确的安全前置，不增加额外确认。"
+        },
+        "10": {
+          "status": "passed",
+          "details": "卡片和弹窗使用克制的圆角与阴影，表单控件圆角更小，没有装饰性左彩线。"
+        },
+        "11": {
+          "status": "passed",
+          "details": "三卡片布局和导入页统计直接表达任务与状态，未改变旧业务规则，UX/DX/AX 同时改善。"
+        }
+      }
+    },
+    {
+      "id": "bank-export-modal",
+      "url": "file:///Volumes/liranmacos/%E6%96%87%E7%A8%BF/%E7%A1%AC%E7%9B%98%E6%96%87%E7%A8%BF/codex%20%E7%9B%B8%E5%85%B3%E9%A1%B9%E7%9B%AE/%E5%BC%80%E5%A4%A7%E8%87%AA%E5%8A%A8%E7%AD%94%E9%A2%98/dist/index.html",
+      "viewport": [
+        1440,
+        900
+      ],
+      "motion_coverage": {
+        "tier": "static",
+        "reason": "本轮没有来源组件动效；所有业务状态立即可读，不把过渡当业务状态依据。"
+      },
+      "state_changes": [
+        {
+          "id": "S-002",
+          "target": "page",
+          "change": "content",
+          "decision": "instant",
+          "reason": "导出密码弹窗内容立即可读，状态变化不依赖动画",
+          "evidence": "bank-export-modal-evidence.json"
+        },
+        {
+          "id": "S-002b",
+          "target": "page",
+          "change": "appear",
+          "decision": "instant",
+          "reason": "密码门禁弹窗即时出现并聚焦输入框，不延迟操作",
+          "evidence": "bank-export-modal-evidence.json"
+        }
+      ],
+      "evidence": {
+        "file": "liran_docs/evidence/T009-ui/bank-export-modal-evidence.json",
+        "sha256": "de7c4f98d5f709ca62509016df70d3bc5375c3b34d89cb59fa7afdc59cffe7a3"
+      },
+      "rules": {
+        "1": {
+          "status": "passed",
+          "details": "导出密码弹窗可见文本不含中点分隔，区域依靠留白、分组和换行区分。"
+        },
+        "2": {
+          "status": "passed",
+          "details": "删除旧版冗余标签和装饰说明，只保留用户需要了解的操作、状态、统计和校验反馈。"
+        },
+        "3": {
+          "status": "passed",
+          "details": "文案面向个人用户，中文简短明确，不使用内部实现词或生造词。"
+        },
+        "4": {
+          "status": "passed",
+          "details": "局部模式保留既有 indigo/slate 品牌色；冲突、警告、失败仅使用语义状态色，未引入其他视觉库。"
+        },
+        "5": {
+          "status": "passed",
+          "details": "真实截图确认图标、标题、统计卡和按钮光学对齐，卡片与控件按层级使用同心圆角。"
+        },
+        "6": {
+          "status": "passed",
+          "details": "真实渲染的可见边框均为 0.5px，无 1px 页面边框。"
+        },
+        "7": {
+          "status": "passed",
+          "details": "仅保留 200–300ms ease-out 的颜色、位移和进度条宽度过渡；prefers-reduced-motion 下关闭动画和非必要位移。"
+        },
+        "8": {
+          "status": "passed",
+          "details": "真实渲染字号为 12/14/16/24px，不超过四种且最小 12px。"
+        },
+        "9": {
+          "status": "passed",
+          "details": "按题库导入、查看、导出三项任务组织入口；密码验证是明确的安全前置，不增加额外确认。"
+        },
+        "10": {
+          "status": "passed",
+          "details": "卡片和弹窗使用克制的圆角与阴影，表单控件圆角更小，没有装饰性左彩线。"
+        },
+        "11": {
+          "status": "passed",
+          "details": "三卡片布局和导入页统计直接表达任务与状态，未改变旧业务规则，UX/DX/AX 同时改善。"
+        }
+      }
+    },
+    {
+      "id": "bank-home-narrow",
+      "url": "file:///Volumes/liranmacos/%E6%96%87%E7%A8%BF/%E7%A1%AC%E7%9B%98%E6%96%87%E7%A8%BF/codex%20%E7%9B%B8%E5%85%B3%E9%A1%B9%E7%9B%AE/%E5%BC%80%E5%A4%A7%E8%87%AA%E5%8A%A8%E7%AD%94%E9%A2%98/dist/index.html",
+      "viewport": [
+        600,
+        760
+      ],
+      "motion_coverage": {
+        "tier": "static",
+        "reason": "本轮没有来源组件动效；所有业务状态立即可读，不把过渡当业务状态依据。"
+      },
+      "state_changes": [
+        {
+          "id": "S-003",
+          "target": "page",
+          "change": "content",
+          "decision": "instant",
+          "reason": "600px 窄窗题库首页内容立即可读，状态变化不依赖动画",
+          "evidence": "bank-home-narrow-evidence.json"
+        },
+        {
+          "id": "S-003b",
+          "target": "layout",
+          "change": "resize",
+          "decision": "instant",
+          "reason": "窄窗直接改单列或双列布局，保持内容可读",
+          "evidence": "bank-home-narrow-evidence.json"
+        }
+      ],
+      "evidence": {
+        "file": "liran_docs/evidence/T009-ui/bank-home-narrow-evidence.json",
+        "sha256": "fe2382eef4ef6c2ff3a7f78a3af9c65eabae2d705430464da0b85f875b5b20e9"
+      },
+      "rules": {
+        "1": {
+          "status": "passed",
+          "details": "600px 窄窗题库首页可见文本不含中点分隔，区域依靠留白、分组和换行区分。"
+        },
+        "2": {
+          "status": "passed",
+          "details": "删除旧版冗余标签和装饰说明，只保留用户需要了解的操作、状态、统计和校验反馈。"
+        },
+        "3": {
+          "status": "passed",
+          "details": "文案面向个人用户，中文简短明确，不使用内部实现词或生造词。"
+        },
+        "4": {
+          "status": "passed",
+          "details": "局部模式保留既有 indigo/slate 品牌色；冲突、警告、失败仅使用语义状态色，未引入其他视觉库。"
+        },
+        "5": {
+          "status": "passed",
+          "details": "真实截图确认图标、标题、统计卡和按钮光学对齐，卡片与控件按层级使用同心圆角。"
+        },
+        "6": {
+          "status": "passed",
+          "details": "真实渲染的可见边框均为 0.5px，无 1px 页面边框。"
+        },
+        "7": {
+          "status": "passed",
+          "details": "仅保留 200–300ms ease-out 的颜色、位移和进度条宽度过渡；prefers-reduced-motion 下关闭动画和非必要位移。"
+        },
+        "8": {
+          "status": "passed",
+          "details": "真实渲染字号为 14/16/24px，不超过四种且最小 12px。"
+        },
+        "9": {
+          "status": "passed",
+          "details": "按题库导入、查看、导出三项任务组织入口；密码验证是明确的安全前置，不增加额外确认。"
+        },
+        "10": {
+          "status": "passed",
+          "details": "卡片和弹窗使用克制的圆角与阴影，表单控件圆角更小，没有装饰性左彩线。"
+        },
+        "11": {
+          "status": "passed",
+          "details": "三卡片布局和导入页统计直接表达任务与状态，未改变旧业务规则，UX/DX/AX 同时改善。"
+        }
+      }
+    },
+    {
+      "id": "bank-import-desktop",
+      "url": "file:///Volumes/liranmacos/%E6%96%87%E7%A8%BF/%E7%A1%AC%E7%9B%98%E6%96%87%E7%A8%BF/codex%20%E7%9B%B8%E5%85%B3%E9%A1%B9%E7%9B%AE/%E5%BC%80%E5%A4%A7%E8%87%AA%E5%8A%A8%E7%AD%94%E9%A2%98/dist/index.html",
+      "viewport": [
+        1440,
+        900
+      ],
+      "motion_coverage": {
+        "tier": "static",
+        "reason": "本轮没有来源组件动效；所有业务状态立即可读，不把过渡当业务状态依据。"
+      },
+      "state_changes": [
+        {
+          "id": "S-004",
+          "target": "page",
+          "change": "content",
+          "decision": "instant",
+          "reason": "桌面导入页六项统计内容立即可读，状态变化不依赖动画",
+          "evidence": "bank-import-desktop-evidence.json"
+        }
+      ],
+      "evidence": {
+        "file": "liran_docs/evidence/T009-ui/bank-import-desktop-evidence.json",
+        "sha256": "ad84098eaaafb50a97295011918b528b033fceae3d7534c61b8ff47592ccb42c"
+      },
+      "rules": {
+        "1": {
+          "status": "passed",
+          "details": "桌面导入页六项统计可见文本不含中点分隔，区域依靠留白、分组和换行区分。"
+        },
+        "2": {
+          "status": "passed",
+          "details": "删除旧版冗余标签和装饰说明，只保留用户需要了解的操作、状态、统计和校验反馈。"
+        },
+        "3": {
+          "status": "passed",
+          "details": "文案面向个人用户，中文简短明确，不使用内部实现词或生造词。"
+        },
+        "4": {
+          "status": "passed",
+          "details": "局部模式保留既有 indigo/slate 品牌色；冲突、警告、失败仅使用语义状态色，未引入其他视觉库。"
+        },
+        "5": {
+          "status": "passed",
+          "details": "真实截图确认图标、标题、统计卡和按钮光学对齐，卡片与控件按层级使用同心圆角。"
+        },
+        "6": {
+          "status": "passed",
+          "details": "真实渲染的可见边框均为 0.5px，无 1px 页面边框。"
+        },
+        "7": {
+          "status": "passed",
+          "details": "仅保留 200–300ms ease-out 的颜色、位移和进度条宽度过渡；prefers-reduced-motion 下关闭动画和非必要位移。"
+        },
+        "8": {
+          "status": "passed",
+          "details": "真实渲染字号为 12/14/16/24px，不超过四种且最小 12px。"
+        },
+        "9": {
+          "status": "passed",
+          "details": "按题库导入、查看、导出三项任务组织入口；密码验证是明确的安全前置，不增加额外确认。"
+        },
+        "10": {
+          "status": "passed",
+          "details": "卡片和弹窗使用克制的圆角与阴影，表单控件圆角更小，没有装饰性左彩线。"
+        },
+        "11": {
+          "status": "passed",
+          "details": "三卡片布局和导入页统计直接表达任务与状态，未改变旧业务规则，UX/DX/AX 同时改善。"
+        }
+      }
+    },
+    {
+      "id": "bank-import-narrow",
+      "url": "file:///Volumes/liranmacos/%E6%96%87%E7%A8%BF/%E7%A1%AC%E7%9B%98%E6%96%87%E7%A8%BF/codex%20%E7%9B%B8%E5%85%B3%E9%A1%B9%E7%9B%AE/%E5%BC%80%E5%A4%A7%E8%87%AA%E5%8A%A8%E7%AD%94%E9%A2%98/dist/index.html",
+      "viewport": [
+        600,
+        760
+      ],
+      "motion_coverage": {
+        "tier": "static",
+        "reason": "本轮没有来源组件动效；所有业务状态立即可读，不把过渡当业务状态依据。"
+      },
+      "state_changes": [
+        {
+          "id": "S-005",
+          "target": "page",
+          "change": "content",
+          "decision": "instant",
+          "reason": "600px 窄窗导入页内容立即可读，状态变化不依赖动画",
+          "evidence": "bank-import-narrow-evidence.json"
+        },
+        {
+          "id": "S-005b",
+          "target": "layout",
+          "change": "resize",
+          "decision": "instant",
+          "reason": "窄窗直接改单列或双列布局，保持内容可读",
+          "evidence": "bank-import-narrow-evidence.json"
+        }
+      ],
+      "evidence": {
+        "file": "liran_docs/evidence/T009-ui/bank-import-narrow-evidence.json",
+        "sha256": "362c1cf6100a2e03dbb335a02490111f18428310b04aaf006c5639c8f60c101e"
+      },
+      "rules": {
+        "1": {
+          "status": "passed",
+          "details": "600px 窄窗导入页可见文本不含中点分隔，区域依靠留白、分组和换行区分。"
+        },
+        "2": {
+          "status": "passed",
+          "details": "删除旧版冗余标签和装饰说明，只保留用户需要了解的操作、状态、统计和校验反馈。"
+        },
+        "3": {
+          "status": "passed",
+          "details": "文案面向个人用户，中文简短明确，不使用内部实现词或生造词。"
+        },
+        "4": {
+          "status": "passed",
+          "details": "局部模式保留既有 indigo/slate 品牌色；冲突、警告、失败仅使用语义状态色，未引入其他视觉库。"
+        },
+        "5": {
+          "status": "passed",
+          "details": "真实截图确认图标、标题、统计卡和按钮光学对齐，卡片与控件按层级使用同心圆角。"
+        },
+        "6": {
+          "status": "passed",
+          "details": "真实渲染的可见边框均为 0.5px，无 1px 页面边框。"
+        },
+        "7": {
+          "status": "passed",
+          "details": "仅保留 200–300ms ease-out 的颜色、位移和进度条宽度过渡；prefers-reduced-motion 下关闭动画和非必要位移。"
+        },
+        "8": {
+          "status": "passed",
+          "details": "真实渲染字号为 12/14/16/24px，不超过四种且最小 12px。"
+        },
+        "9": {
+          "status": "passed",
+          "details": "按题库导入、查看、导出三项任务组织入口；密码验证是明确的安全前置，不增加额外确认。"
+        },
+        "10": {
+          "status": "passed",
+          "details": "卡片和弹窗使用克制的圆角与阴影，表单控件圆角更小，没有装饰性左彩线。"
+        },
+        "11": {
+          "status": "passed",
+          "details": "三卡片布局和导入页统计直接表达任务与状态，未改变旧业务规则，UX/DX/AX 同时改善。"
+        }
+      }
+    }
+  ],
+  "components": [],
+  "component_change_reason": "本轮仅对题库首页和导入页做局部功能补充与布局修复，沿用现有 Vue 3 控件与视觉体系，没有替换成十来源外部组件，因此不登记来源组件与保真哈希。",
+  "motions": [],
+  "motion_change_reason": "本轮没有引入来源组件动效；颜色、hover 与进度条过渡为业务 CSS，均受 prefers-reduced-motion 保护。",
+  "resolutions": [
+    {
+      "finding_id": "da30edd03ded2db1e624",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "26413e867828366c2b05",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "a0ec4a6ade298fa6eda6",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "84a73ac443a65f6f6297",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "386450900a3157bda31f",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "b7fbe18134ca0cd8ead0",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "0adc9e5804605d7a1c67",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "5b87b615909564ac5a2f",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "147a36db3f0b03ebe8db",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "7714a04fa2dafedae126",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "0693e3d9a7010acdbf0b",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "711b0d8e94c2bd379445",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "943cc24935be37ff0452",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "20db0ebb3712b69506f2",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "2ce97476f0a9a9025d4a",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "e7886156b414cdac8fd4",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "2617bc8759d6b9ba1c5b",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "897c46b89ff5a7502ff6",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "2b75fc17295f3f4c95e1",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "1149b08d6cd9f471ac3a",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "bd7f6e0fbf524a3daa9b",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "40dd806f77dcc58e1637",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "d7a5dd79fa8e6677552b",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "7a19b1c97d4328fcfc3d",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "56a64092b5cf7ad6e417",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "caf7f42bdb3343eeec5d",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "679ab43f7cbec169536f",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "633ab402751e5a8b4597",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "e7cac29d8d19259181ee",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "eca6366e5fcdb72724a8",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "fe9c61d59bcb39839b1d",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "e27f395489f03f051bcd",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "70762c6bf28d0ec28b1e",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "9733005c8f6e380a4721",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "c7b1ef50c98a6a2d4c2c",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "f6b6a314083c59b649cd",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "84cf4e28470c96dc58ef",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "70cb35707c02890d4881",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "c8cdab249cf75228b624",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "e09b877550286b5577b8",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "cb75103997eb681ea84a",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "8f1c4bb463116ccbb4c0",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "3ba49176da29418b9e68",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "599265a63dbbc5392302",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "202532b40754a87ed59e",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "011ebf9fff918bc42d84",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "1f7fabacec29cb0877fa",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "e96eabf3ed8e50c24ad1",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "1cd3fcee47154bbc59c7",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "59903f062e46d128f439",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "73e7e1a016b02c6a9a32",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "ca749a0c09cc96470216",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "3e3e24b9e879ace67acb",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "64cc1e8362510fe1954d",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "99e50e8d3433805cf28b",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "84e4e1eb42b28f981469",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "dbebd9c7127c9e668bee",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "faa953d75bdeab9667b3",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "1b1513ed2935c7a035e4",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "02e47b51612f5055601c",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "e77283c50cb1dac729a5",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "173794afded15cf5cc1d",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "f9a6cd88058c076165c4",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "690db824e8d5754950c3",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "b5957cc3fcd23024d11d",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "75457a1b82b3fd187a02",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "9e6803676cb1be700571",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "79650663c487bc2f4d4e",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "56d9a165fd7ecddf20c8",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "f52aa35e7ab97af53579",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "8ba5a50521645b65f67c",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "d2fed4b271c8d9e0d007",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "33d6901d0eda23cc5567",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "7f852e3fcc58a2f02fa2",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "4c035de223cd8c8c707d",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "01eaafc47520889ce6fd",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "91a146edaae274a05d5c",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "8f07b92e598cbbe12b5f",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "229a97aef5615f40054a",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "034009fc8322661c086a",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "ee6097e4aba86cc17244",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "3273f621b0b4e41ebccc",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "e2859f28ee161d8517fd",
+      "kind": "reviewed",
+      "reason": "局部模式保留现有 indigo/slate 品牌色与语义状态色，未引入其他视觉库或新主题。"
+    },
+    {
+      "finding_id": "18ed8768c1a0e66b8e21",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "34afb52806ec2eb1b1ae",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "425ef55262d7e4775a95",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "d68f802b453fa2b3ad23",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "f354053f60aab709793f",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "6d4756ee14e4be0c9bb5",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "c35f79a09fc20fe83e94",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "1cbb02e97b5279c88e5b",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "8d5488c1a38998aa7ba9",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "8e08b26670f335afef81",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "434eafacb5533a804285",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "d53d77e494ba5e1e8949",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "642829b749458c904a6e",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "c495e3c6c91db4382eab",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "d53d709bd7636b878155",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "e632763fae3c55cef2ec",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "25c9dbc1bfa4eb4af4f0",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "19b10409c5b78bdaf454",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "987fe1a01a418c903103",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "015970b8d32b7627a3d8",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "cc77a7bc2bf2961ef6ac",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "881049c581b490c8e37c",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "054f7b759eeef32e013d",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "79341f6f5ba61af073c6",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "5fd9cbbdea01c9ea6635",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "5e00760f950feab82f32",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "b8dc295ade434ab730d8",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "af3ee6f269eb0d7df3a9",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "4335b72aa152a5e55e20",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "61f1e2c314c3187b22e4",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "bffbf7bc7771728443ce",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "19c4242040aa4289d6a2",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "10d15ddd5d91f9ebedd8",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "55f11f0c784d12e4b1b5",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "a353801cf248674b2b19",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "089d0c1b4eceb22d55ae",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "89b49cee250ad6d4a300",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "0248e096dc1bf73eda3d",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "9be7894eedb9a9dbc211",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "6f2a38a2471091af4b83",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "e1d184b9d9c1ca72ecee",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "6b537b2eed0e6e8617ec",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "dd3d230d0b54ceda655e",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "f3fd1d5cd1384105447e",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "1cf54627e45803b361a7",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "415e7008097e4370c024",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "6bf48ca37cb2e6a3b7b8",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "6bd5dc0bdd6faabd277e",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "ed2ccc6e548df419700a",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    },
+    {
+      "finding_id": "8c8cc099c507241e118a",
+      "kind": "reviewed",
+      "reason": "真实渲染字号仅 12/14/16/24px，不超过四种且最小 12px；扫描命中为 Tailwind 字号类名候选。"
+    }
+  ]
+}

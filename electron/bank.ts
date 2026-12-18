@@ -223,6 +223,71 @@ export async function listQuestions(query: BankQuery) {
   }
 }
 
+export async function listAllQuestionsForExport(): Promise<
+  { ok: true; rows: QuestionRow[] } |
+  { ok: false; error: string; rows: [] }
+> {
+  const { supabase_url, supabase_anon } = getSettings()
+  if (!supabase_url || !supabase_anon) return { ok: false, error: '题库未配置', rows: [] }
+  const rows: QuestionRow[] = []
+  const seenIds = new Set<string>()
+  try {
+    for (let from = 0; ; from += 1000) {
+      const res = await fetch(
+        rest(supabase_url, '/questions?select=id,qtype,stem,options,answer_texts,course_names,conflict,updated_at&order=updated_at.desc,id.desc'),
+        {
+          signal: AbortSignal.timeout(12_000),
+          headers: { ...headers(supabase_anon), Range: `${from}-${from + 999}` },
+        },
+      )
+      if (res.status === 416 && from > 0) break
+      if (!res.ok) throw new Error(`题库导出读取失败（HTTP ${res.status}）`)
+      const batch = await res.json() as QuestionRow[]
+      if (!Array.isArray(batch)) throw new Error('题库返回格式错误')
+      for (const row of batch) {
+        if (!row || typeof row.id !== 'string' || !row.id) throw new Error('题库返回缺少题目 ID')
+        if (seenIds.has(row.id)) throw new Error('题库分页出现重复题目，已停止导出')
+        seenIds.add(row.id)
+      }
+      rows.push(...batch)
+      if (batch.length < 1000) break
+    }
+    return { ok: true, rows }
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : '题库导出读取失败', rows: [] }
+  }
+}
+
+export async function verifyHashesUnique(hashes: string[]): Promise<
+  { ok: true; counts: Record<string, number> } |
+  { ok: false; counts: Record<string, number>; error: string }
+> {
+  const unique = [...new Set(hashes.filter(Boolean))]
+  if (!unique.length) return { ok: true, counts: {} }
+  const { supabase_url, supabase_anon } = getSettings()
+  if (!supabase_url || !supabase_anon) return { ok: false, counts: {}, error: '题库未配置' }
+  const counts: Record<string, number> = {}
+  try {
+    for (let offset = 0; offset < unique.length; offset += 50) {
+      const chunk = unique.slice(offset, offset + 50)
+      const res = await fetch(
+        rest(supabase_url, `/questions?select=content_hash&content_hash=in.(${chunk.join(',')})`),
+        { signal: AbortSignal.timeout(12_000), headers: headers(supabase_anon) },
+      )
+      if (!res.ok) throw new Error(`导入后回读失败（HTTP ${res.status}）`)
+      const read = await res.json() as { content_hash?: string }[]
+      if (!Array.isArray(read)) throw new Error('导入后回读返回格式错误')
+      for (const row of read) {
+        const hash = String(row.content_hash || '')
+        if (hash) counts[hash] = (counts[hash] || 0) + 1
+      }
+    }
+    return { ok: true, counts }
+  } catch (error) {
+    return { ok: false, counts, error: error instanceof Error ? error.message : '导入后回读失败' }
+  }
+}
+
 export async function listQuestionCourses() {
   const { supabase_url, supabase_anon } = getSettings()
   if (!supabase_url || !supabase_anon) return { ok: false, error: '题库未配置', courses: [] as string[] }

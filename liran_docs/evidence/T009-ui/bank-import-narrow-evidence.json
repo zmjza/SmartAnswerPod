@@ -1,0 +1,20 @@
+{
+  "url": "file:///Volumes/liranmacos/%E6%96%87%E7%A8%BF/%E7%A1%AC%E7%9B%98%E6%96%87%E7%A8%BF/codex%20%E7%9B%B8%E5%85%B3%E9%A1%B9%E7%9B%AE/%E5%BC%80%E5%A4%A7%E8%87%AA%E5%8A%A8%E7%AD%94%E9%A2%98/dist/index.html",
+  "viewport": [
+    600,
+    760
+  ],
+  "text": "← 返回题库 支持 JSON / XLSX 导入题库 文件内先去重并隔离冲突，再同步到云端。 import-ui.xlsx XLSX，17.2 KB 重新选择 开始导入 导入完成：已同步到云端题库，耗时 37ms 已同步到云端 新增 1 合并 0 冲突 1 文件内重复 1 跳过 0 写入失败 0 按题干和选项集合去重，选项顺序打乱仍视为同一题；同题不同答案不写入。",
+  "font_sizes": [
+    12,
+    14,
+    16,
+    24
+  ],
+  "border_widths": [
+    0.5
+  ],
+  "attachments": {
+    "liran_docs/evidence/T009-ui/bank-import-narrow.png": "eb5808ac815442ec3f624d699f537632fbed7119036efeb182f51158477c7941"
+  }
+}

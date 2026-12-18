@@ -99,6 +99,7 @@ async function openBank(page, password) {
   assert.equal(await page.locator('[title="当前操作员"]').count(), 0, '顶栏头像仍存在')
   assert.equal(await page.locator('button').filter({ hasText: '导入题库' }).count(), 1, '题库首页缺少导入题库卡片')
   assert.equal(await page.locator('button').filter({ hasText: '查看题库' }).count(), 1, '题库首页缺少查看题库卡片')
+  assert.equal(await page.locator('button').filter({ hasText: '导出题库' }).count(), 1, '题库首页缺少导出题库卡片')
   await page.getByRole('button', { name: '查看题库' }).click()
   const input = page.getByPlaceholder('请输入密码')
   await input.fill(password)
@@ -158,16 +159,16 @@ try {
       await page.getByRole('button', { name: '清除' }).click()
       await page.locator('select').first().selectOption({ label: course })
       await page.getByText(rows[0].stem, { exact: true }).waitFor()
-      assert.match(await page.getByText(/共 \d+ 题 · 第 \d+\/\d+ 页/).first().textContent() || '', /^共 [0-9]+ 题 · 第 [0-9]+\/[0-9]+ 页$/, '清除筛选后分页信息缺失')
-      const allSummary = await page.getByText(/共 \d+ 题 · 第 \d+\/\d+ 页/).first().textContent() || ''
+      assert.match(await page.getByText(/共 \d+ 题，第 \d+\/\d+ 页/).first().textContent() || '', /^共 [0-9]+ 题，第 [0-9]+\/[0-9]+ 页$/, '清除筛选后分页信息缺失')
+      const allSummary = await page.getByText(/共 \d+ 题，第 \d+\/\d+ 页/).first().textContent() || ''
       const allTotal = Number(allSummary.match(/共 (\d+) 题/)?.[1] || 0)
       const allPageCount = Number(allSummary.match(/第 \d+\/(\d+) 页/)?.[1] || 1)
       if (allTotal > 20 && allPageCount > 1) {
         await page.getByRole('button', { name: '下一页' }).click()
-        await page.getByText(/共 \d+ 题 · 第 2\/\d+ 页/).waitFor()
+        await page.getByText(/共 \d+ 题，第 2\/\d+ 页/).waitFor()
         assert.equal(await page.locator('tbody tr').first().locator('td').nth(1).innerText(), '21', '下一页序号没有按服务端分页递增')
         await page.getByRole('button', { name: '上一页' }).click()
-        await page.getByText(/共 \d+ 题 · 第 1\/\d+ 页/).waitFor()
+        await page.getByText(/共 \d+ 题，第 1\/\d+ 页/).waitFor()
       }
       await page.locator('select').first().selectOption({ label: course })
       await page.getByText(rows[0].stem, { exact: true }).waitFor()

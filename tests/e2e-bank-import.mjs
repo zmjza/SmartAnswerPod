@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { createInterface } from 'node:readline'
 import { _electron as electron } from 'patchright'
 import { contentHash } from '../electron/core/hash.ts'
 
@@ -106,6 +107,15 @@ async function restoreFetch(app) {
   })
 }
 
+const password = await new Promise((resolve) => {
+  const input = createInterface({ input: process.stdin, terminal: false })
+  input.once('line', (line) => {
+    input.close()
+    resolve(line)
+  })
+})
+assert.ok(password, '需要查看题库密码')
+
 await cleanup()
 const protectedBefore = await nonBatchSample()
 const app = await electron.launch({ args: ['.'], env: { ...process.env, VITE_DEV_SERVER_URL: '' } })
@@ -118,6 +128,9 @@ try {
   assert.equal(configured.ok, true, configured.error || '题库导入测试无法保存产品连接配置')
   await page.getByText('题库', { exact: true }).first().click()
   await page.getByRole('button', { name: '导入题库' }).click()
+  await page.getByRole('heading', { name: '输入导入题库密码' }).waitFor()
+  await page.getByPlaceholder('请输入密码').fill(password)
+  await page.getByRole('button', { name: '进入导入' }).click()
   await page.getByRole('button', { name: '开始导入' }).waitFor()
 
   const invalidItems = [
@@ -136,7 +149,7 @@ try {
   const first = await runImport(app, page, jsonFile('first.json', [baseQuestion, ...invalidItems]))
   assert.deepEqual({ added: first.added, merged: first.merged, conflict: first.conflict, skipped: first.skipped, failed: first.failed }, { added: 1, merged: 0, conflict: 0, skipped: 11, failed: 0 })
   assert.match(first.status, /导入完成/)
-  assert.equal(first.badge, '已写入 Supabase 云端题库')
+  assert.equal(first.badge, '已同步到云端')
 
   const duplicate = await runImport(app, page, jsonFile('duplicate.json', [baseQuestion]))
   assert.equal(duplicate.merged, 1, '完全重复没有计入合并')

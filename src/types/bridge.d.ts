@@ -33,7 +33,9 @@ declare global {
      importExcel: () => Promise<{ ok: boolean; error?: string; count?: number }>
       parsePastedAccounts: (text: string) => Promise<{ ok: boolean; rows: { name: string; username: string; password: string }[]; errors: { line: number; text: string; reason: string }[]; skippedHeaders: number }>
       confirmPastedAccounts: (rows: { name: string; username: string; password: string }[]) => Promise<{ ok: boolean; imported: number; error?: string }>
-      importJson: () => Promise<{ ok: boolean; error?: string; fileName?: string; fileSize?: number; durationMs?: number; added?: number; merged?: number; conflict?: number; skipped?: number; failed?: number }>
+      importJson: () => Promise<{ ok: boolean; canceled?: boolean; error?: string; fileName?: string; fileSize?: number; durationMs?: number; added?: number; merged?: number; conflict?: number; duplicate?: number; skipped?: number; failed?: number; readbackConfirmed?: boolean }>
+      importBankFile: () => Promise<{ ok: boolean; canceled?: boolean; error?: string; fileName?: string; fileSize?: number; durationMs?: number; added?: number; merged?: number; conflict?: number; duplicate?: number; skipped?: number; failed?: number; readbackConfirmed?: boolean }>
+      exportBankXlsx: () => Promise<{ ok: boolean; canceled?: boolean; error?: string; fileName?: string; count?: number }>
       bankAccessStatus: () => Promise<{ ok: boolean; lockedUntil: number; remainingAttempts: number }>
       unlockBank: (password: string) => Promise<{ ok: boolean; lockedUntil: number; remainingAttempts: number }>
       listBankQuestions: (query: { page: number; pageSize: number; courseName?: string; searchMode?: 'fuzzy' | 'exact'; searchText?: string }) => Promise<{ ok: boolean; error?: string; rows: { id: string; qtype: string; stem: string; options: string[]; answer_texts: string[]; course_names: string[]; updated_at: string }[]; total: number; page: number; pageSize: number }>

@@ -1849,3 +1849,14 @@
 - 相关文件或命令：`tests/e2e-workbench.mjs`、`src/views/HomeView.vue`、`electron/runner.ts`。
 - 适用范围：真实站点历史成绩、工作台历史抽屉和 E2E 定位。
 - 来源：2026-11-07 T007 最终旧模式工作台回归。
+
+## SheetJS CE 不直接写出单元格样式
+
+- 现象：在 `xlsx@0.18.5`（SheetJS CE）里给单元格设置 `cell.s` 的字体、底色或 `wrapText` 后生成 `xlsx`，再用读取器检查时样式丢失，中文表头和长题干看起来挤在一起。
+- 根因：当前项目使用的 SheetJS CE 写入器不落盘 `cell.s` 样式；只写入工作表数据和列宽、自动筛选等原生属性，`cell.s` 不会自动进入 `xl/styles.xml`。
+- 正确做法：复用现有 `xlsx` 生成工作簿后，保持数据内容不变，在 ZIP 包内用 XML 补丁把加粗/底色/`wrapText` 样式写入 `xl/styles.xml`，并给题库工作表的单元格加上对应样式索引；不要把样式逻辑改成新依赖或引入外部视觉库。
+- 验证方式：用 `unzip -t` 检查生成的 XLSX ZIP 完整；用 `XLSX.read(buffer, { type: 'buffer', cellStyles: true })` 回读并断言表头/正文的 `wrapText`；直接检查 `xl/styles.xml` 存在 `wrapText="1"`，同时确认题库单元格 `s` 指向新增样式。
+- 禁止事项：不要假设设置 `cell.s` 就会在 CE 写入器生效；不要为了样式新增第三方依赖；不要用补丁改动题干、选项、答案或隐藏公式数据。
+- 相关文件或命令：`electron/core/bank-xlsx.ts`、`tests/t009-bank-xlsx.test.mts`、`npm run test:t009`。
+- 适用范围：本项目题库 XLSX 导出、中文表头可读性和工作簿样式断言。
+- 来源：2026-12-18 T009 导出可读性实现与工作簿回读验证。
